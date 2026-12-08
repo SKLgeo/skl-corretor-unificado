@@ -1,6 +1,6 @@
 // Configurações → "Funções da imobiliária": liga e desliga o que a imobiliária usa (carteiras_aluguel.funcoes).
 // Cada função desligada some para toda a equipe (classe "sem-<chave>" no body + regras no fim de extras.css); os dados ficam guardados.
-// Função sem chave gravada = ligada (menos "Travar a tela em pé", que começa desligada).
+// Função sem chave gravada = ligada (menos as travas de tela e o "Resumo da semana", que começam desligados).
 // Os outros módulos perguntam com window.SKLFuncoes.ativa("<chave>").
 (function () {
     "use strict";
@@ -17,6 +17,10 @@
           texto: "Ligado: o contrato de locação gera as cobranças de todo mês, com vencimento, taxa de administração, multa, juros e repasse ao proprietário. Desligado (só intermediação): o contrato registra a locação e a comissão da imobiliária, sem cobranças mensais. As cobranças já lançadas continuam como estão." },
         { chave: "contrato_garantia_itens", nome: "Garantia e itens cobrados com o aluguel no contrato",
           texto: "Campos de garantia (caução, fiador, seguro…) e de itens cobrados junto com o aluguel todo mês (condomínio, IPTU…) no contrato de locação." },
+        { chave: "imovel_combina", nome: "Aviso de imóvel novo que combina com clientes",
+          texto: "Quando a Central aprova um imóvel disponível, o corretor recebe um aviso (no sino e no celular) se o imóvel combina com o que algum cliente dele está procurando: bairro, tipo, valor, quartos e vagas." },
+        { chave: "resumo_semanal", nome: "Resumo da semana por e-mail (gestor)",
+          texto: "Toda segunda-feira às 7h, o gestor recebe por e-mail os números da semana, os negócios parados ou sem próxima ação e como está cada pessoa da equipe. Quem recebe e a prévia ficam no quadro \"Resumo da semana por e-mail\"." },
         { chave: "campanhas", nome: "Campanhas para a equipe",
           texto: "A Central e o gestor publicam campanhas (meta, bônus, imóveis em destaque) que aparecem no topo do Hoje e da Visão geral e chegam como aviso para toda a equipe." },
         { chave: "repasses", nome: "Repasses aos proprietários",
@@ -34,7 +38,7 @@
         { chave: "portais", nome: "Portais imobiliários",
           texto: "Menu Portais (OLX, ZAP, Viva Real, Chaves na Mão, Imovelweb, MF Rural), bloco Portais na ficha do imóvel e contatos dos portais no CRM." }
     ];
-    const PADRAO_DESLIGADO = [ "travar_tela", "travar_tela_deitada" ];
+    const PADRAO_DESLIGADO = [ "travar_tela", "travar_tela_deitada", "resumo_semanal" ];
     // as duas travas não valem juntas: ligar uma desliga a outra
     const OPOSTA = { travar_tela: "travar_tela_deitada", travar_tela_deitada: "travar_tela" };
     let ctx = null, funcoes = {};
@@ -95,6 +99,7 @@
         if (fin && !ligar && abaAtiva && (abaAtiva.hidden || getComputedStyle(abaAtiva).display === "none")) fin.mostrarAba("resumo");
         else if (fin && fin.renderizar) fin.renderizar();
         if (window.SKLCRM && window.SKLCRM.recarregar && chave === "aprovar_proprietarios") window.SKLCRM.recarregar();
+        if (chave === "resumo_semanal" && window.SKLResumoSemanal) window.SKLResumoSemanal.renderizar();
         ctx.toast(ligar ? "Função ligada." : "Função desligada. Os dados já lançados continuam guardados.");
     }
 

@@ -15,7 +15,7 @@
     ];
     const POR_ID = {
         aparenciaPanel: "conta", passwordForm: "conta",
-        funcoesCarteiraPanel: "imobiliaria", permissoesPanel: "imobiliaria",
+        funcoesCarteiraPanel: "imobiliaria", resumoSemanalPanel: "imobiliaria", permissoesPanel: "imobiliaria",
         settingsCadastroPanel: "imoveis",
         crmConfigPanel: "crm", crmMotivosPanel: "crm", crmFaixasPanel: "crm", crmRoletaPanel: "crm",
         comRegrasPanel: "comissoes",

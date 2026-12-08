@@ -58,7 +58,7 @@
     const MARCA = window.SKL_MARCA || {};
     const SUPABASE_URL = MARCA.supabase_url || "https://xigwlofqkmiibzbongkn.supabase.co";
     const SUPABASE_ANON_KEY = MARCA.supabase_anon_key || "sb_publishable_mqppAm9n79xl6rYafzXyNQ_mGVoX3Vd";
-    const APP_VERSION = "0.21.6";
+    const APP_VERSION = "0.22.0";
     const FOTOS_BUCKET = "fotos-construcoes";
     const CARTEIRA_ESCOLHIDA_KEY = "sklu_alugueis_carteira_escolhida";
     const CENTRO_PADRAO = [ -15.793889, -47.882778 ];
@@ -1061,6 +1061,7 @@
         connectRealtime();
         if (window.SKLCRM) await seguro("CRM", () => window.SKLCRM.iniciar(contextoCrm()));
         if (window.SKLFuncoes) await seguro("funções da imobiliária", () => window.SKLFuncoes.iniciar(contextoExtras()));
+        if (window.SKLResumoSemanal) await seguro("resumo da semana", () => window.SKLResumoSemanal.iniciar(contextoExtras()));
         if (window.SKLFinanceiro) await seguro("financeiro", () => window.SKLFinanceiro.iniciar(contextoFinanceiro()));
         if (window.SKLPainel) await seguro("painel", () => window.SKLPainel.iniciar({ ...contextoFinanceiro(), showPage }));
         if (window.SKLBusca) await seguro("busca no sistema", () => window.SKLBusca.iniciar({ ...contextoExtras(), showPage, abrirImovel: id => { const c = construcoes.get(id); if (c) openConstrucaoDialog(c); } }));
@@ -1143,6 +1144,7 @@
         if (page === "propostas" && window.SKLPropostas) window.SKLPropostas.aoMostrar();
         if (page === "portais" && window.SKLPortais) window.SKLPortais.aoMostrar();
         if (page === "tutoriais" && window.SKLTutoriais) window.SKLTutoriais.aoMostrar();
+        if (page === "settings" && window.SKLResumoSemanal) window.SKLResumoSemanal.aoAbrirConfiguracoes();
         if (window.SKLModoCorretor) window.SKLModoCorretor.aoMostrar(page);
     }
 
