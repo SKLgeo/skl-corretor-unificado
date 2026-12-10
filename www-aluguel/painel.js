@@ -26,6 +26,9 @@
     let indCache = new Map();      // fin_indicadores_imobiliaria por período
     let modoTabela = {}, modoDesp = "barras", abaPend = "receber", mesSeg = "";
     let corrPer = "trimestre", corrSel = "", corrCache = new Map();   // VGC por corretor: período, corretor escolhido, linhas
+    // 10/12/2026 (Cerrado): quem entra nos números — casa e parceiros (o negócio inteiro), só a parte dos corretores da casa,
+    // ou só a parte dos parceiros de fora (bi-negocios.js). Vale para VGV, negócios, VGC no tempo e VGC por corretor.
+    let parte = "ambos", biMapa = new Map();
     let mk = { fonte: "fechados", fin: "locacao", vMin: null, vMax: null, tipos: "pizza" };   // escolhas do Mercado
     const PERIODOS = [ [ "semana", "Semana" ], [ "mes", "Mês" ], [ "trimestre", "Trim." ], [ "ano", "Ano" ], [ "12m", "12 m" ], [ "tudo", "Tudo" ] ];
     const PERIODOS_SEG = [ [ "12m", "12 meses" ], [ "24m", "24 meses" ], [ "tudo", "Tudo" ], [ "mesames", "Mês a mês" ] ];
@@ -129,6 +132,8 @@
                     <option value="ano" selected>Este ano</option><option value="12m">Últimos 12 meses</option><option value="tudo">Todo o período</option>
                     <option value="" hidden>Escolhido abaixo</option>
                   </select>
+                  <select id="pgParte" aria-label="Quem entra nos números" title="Casa e parceiros = o negócio inteiro. Só a casa = tira a parte dos parceiros de fora. Só parceiros = só a parte deles.">${(window.SKLBi ? window.SKLBi.PARTES : [ [ "ambos", "Casa e parceiros" ] ]).map(([ v, t ]) => `<option value="${v}">${t}</option>`).join("")}</select>
+                  <span class="pg-ct-busca"><input id="pgCtNumero" type="search" inputmode="numeric" placeholder="Nº contrato" autocomplete="off" aria-label="Número do contrato" /><button type="button" id="pgCtBuscar" class="pg-tab" title="Ver tudo de um contrato">🔎</button></span>
                   <button type="button" class="pg-fechar" data-pg-fechar aria-label="Fechar">×</button>
                 </div>
               </header>
@@ -142,6 +147,10 @@
         p.querySelectorAll("[data-pg-tela]").forEach(b => b.addEventListener("click", () => escolherTela(b.dataset.pgTela)));
         escolherTela(tela, true);
         $("pgPeriodo").addEventListener("change", () => { if (!$("pgPeriodo").value) return; periodo = $("pgPeriodo").value; per = {}; carregar(); });
+        $("pgParte").addEventListener("change", () => { parte = $("pgParte").value; if (ultimo) desenhar(ultimo); });
+        const buscarCt = () => { if (window.SKLContratoHist) window.SKLContratoHist.abrir($("pgCtNumero").value); };
+        $("pgCtBuscar").addEventListener("click", buscarCt);
+        $("pgCtNumero").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); buscarCt(); } });
         document.addEventListener("keydown", e => { if (e.key === "Escape" && !p.hidden) fechar(); });
         let t = null;
         window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (!p.hidden && redesenhar) redesenhar(); }, 150); });
@@ -211,6 +220,9 @@
         // contratos do Financeiro (entram no VGV, negócios fechados e gráficos): garante que estão carregados
         if (window.SKLFinanceiro && window.SKLFinanceiro.carregar && (!ctx.pode || ctx.pode("ver_financeiro"))) {
             try { await window.SKLFinanceiro.carregar(true); } catch (e) { /* sem o financeiro, o painel segue só com os negócios */ }
+        }
+        if (window.SKLBi) {
+            try { biMapa = new Map((await window.SKLBi.negocios(ctx, true)).map(x => [ x.chave, x ])); } catch (e) { biMapa = new Map(); }
         }
         ultimo = { ind, metas: met.data || null, tri, ano: ref.ano };
         desenhar(ultimo);
@@ -395,9 +407,14 @@
         grade.querySelectorAll("[data-pg-ir]").forEach(b => b.addEventListener("click", () => { fechar(); if (ctx.showPage) ctx.showPage(b.dataset.pgIr); }));
     }
     const dadosFin = () => window.SKLFinGestao && window.SKLFinGestao.dados ? window.SKLFinGestao.dados() : { recebiveis: [], lancamentos: [], plano: [] };
+    // parte escolhida no topo: cada negócio conta só pela fatia da casa ou dos parceiros
+    function naParte(lista) {
+        if (parte === "ambos" || !window.SKLBi) return lista;
+        return lista.map(n => { const f = window.SKLBi.fator(biMapa.get(n.id), parte); return f > 0 ? { ...n, valor: n.valor * f, vgc: n.vgc * f } : null; }).filter(Boolean);
+    }
     function doCartao(id) {
         const p = perDe(id), [ ini, fim ] = intervaloDe(p);
-        const todos = negocios().filter(n => n.dia >= ini && n.dia <= fim);
+        const todos = naParte(negocios().filter(n => n.dia >= ini && n.dia <= fim));
         return { p, ini, fim, todos, lista: filtro === "todos" ? todos : todos.filter(n => n.fin === filtro) };
     }
     function porTempo(ex, arr, f) { return ex.chaves.map(k => arr.filter(n => ex.de(n.dia) === k).reduce((s, n) => s + f(n), 0)); }
@@ -406,7 +423,7 @@
     function kpiVgv() {
         const { p, ini, fim, todos, lista } = doCartao("pgVgv");
         const ex = eixo(p, ini, fim, todos), serie = porTempo(ex, lista, n => n.valor), vgv = lista.reduce((s, n) => s + n.valor, 0);
-        corpo("pgVgv").innerHTML = `<strong class="pg-heroi">${h(curto(vgv))}</strong><small>${h(dinheiro(vgv))} · ${h(rotuloPer(p))}</small><div class="pg-faisca"></div>`;
+        corpo("pgVgv").innerHTML = `<strong class="pg-heroi">${h(curto(vgv))}</strong><small>${h(dinheiro(vgv))} · ${h(rotuloPer(p))}${parte !== "ambos" && window.SKLBi ? " · " + h(window.SKLBi.ROT_PARTE[parte]) : ""}</small><div class="pg-faisca"></div>`;
         faisca(corpo("pgVgv").querySelector(".pg-faisca"), ex.chaves.map(ex.rotulo), serie, COR.s3);
     }
     // 2. contagem venda | locação
@@ -483,51 +500,53 @@
     async function corretores(d) {
         const box = corpo("pgCorr"), lista = $("pgCorrLista"), sel = $("pgCorrSel");
         if (!box) return;
-        const [ ini, fim ] = intervaloCorr(d), perAtual = corrPer;
+        const [ ini, fim ] = intervaloCorr(d), perAtual = corrPer, parteAtual = parte;
         if (!box.firstChild) box.innerHTML = `<p class="pg-carregando">Carregando…</p>`;
-        let todas;
-        try { todas = await linhasCorr(ini, fim); }
+        // 10/12/2026: o VGC de cada um vem da divisão real do negócio (bi_negocios): a parte do parceiro de fora sai antes.
+        // metas_vgc_negocios continua dando a "comissão do corretor" lançada na divisão; a % da meta segue a conta das metas.
+        let todas, deals;
+        try { [ todas, deals ] = await Promise.all([ linhasCorr(ini, fim), window.SKLBi ? window.SKLBi.negocios(ctx) : Promise.resolve([]) ]); }
         catch (e) { box.innerHTML = `<p class="pg-vazio">${h(ctx.traduzErro(e.message))}</p>`; lista.innerHTML = ""; return; }
-        if (!$("pgCorr") || corrPer !== perAtual) return;
-        const linhas = todas.filter(l => filtro === "todos" || l.finalidade === filtro);
-        // pessoas (ranking por VGC)
-        const mapa = new Map();
-        linhas.forEach(l => {
-            const k = chaveCorr(l), p = mapa.get(k) || { chave: k, nome: l.nome || "Sem nome", vgc: 0, negocios: new Set(), vgv: 0, comissao: 0, temCom: false };
-            p.vgc += Number(l.vgc || 0); p.negocios.add(l.ref_id); p.vgv += Number(l.valor || 0);
-            if (l.comissao_corretor != null) { p.comissao += Number(l.comissao_corretor); p.temCom = true; }
-            mapa.set(k, p);
+        if (!$("pgCorr") || corrPer !== perAtual || parte !== parteAtual) return;
+        const dealsPer = deals.filter(x => x.dia >= ini && x.dia <= fim && (filtro === "todos" || x.finalidade === filtro));
+        const pessoas = window.SKLBi ? window.SKLBi.pessoas(dealsPer, parte) : [];
+        const mapa = new Map(pessoas.map(p => [ p.chave, p ]));
+        const comissaoDe = new Map();   // origem|ref|usuario → linha das metas (comissão e % do corretor lançados)
+        todas.forEach(l => comissaoDe.set(`${l.origem}|${l.ref_id}|${l.usuario_id}`, l));
+        pessoas.forEach(p => {
+            p.comissao = 0; p.temCom = false;
+            if (p.tipo === "casa") p.itens.forEach(it => {
+                const l = comissaoDe.get(`${it.d.origem}|${it.d.ref_id}|${p.chave}`);
+                it.linha = l || null;
+                if (l && l.comissao_corretor != null) { p.comissao += Number(l.comissao_corretor); p.temCom = true; }
+            });
         });
-        const pessoas = [ ...mapa.values() ].sort((a, b) => b.vgc - a.vgc || a.nome.localeCompare(b.nome));
         if (corrSel && !mapa.has(corrSel)) corrSel = "";
-        // meta só no trimestre e com venda + locação juntas (a meta é sobre o VGC todo)
         const comMeta = corrPer === "trimestre" && filtro === "todos";
         const metaDe = new Map(((d.metas && d.metas.pessoas) || []).map(p => [ chaveCorr(p), p ]));
-        const ref = comMeta && d.metas && d.metas.meta != null ? Number(d.metas.meta) : null;
-        sel.innerHTML = `<option value="">Todos os corretores (ranking)</option>` +
-            pessoas.map(p => `<option value="${h(p.chave)}"${p.chave === corrSel ? " selected" : ""}>${h(p.nome)}</option>`).join("");
+        const ref = null;
+        sel.innerHTML = `<option value="">Todos (ranking)</option>` +
+            pessoas.map(p => `<option value="${h(p.chave)}"${p.chave === corrSel ? " selected" : ""}>${p.tipo === "parceiro" ? "🤝 " : ""}${h(p.nome)}</option>`).join("");
         sel.onchange = () => { corrSel = sel.value; corretores(d); };
         const titulo = $("pgCorr").querySelector("h2");
-        titulo.textContent = `VGC por corretor — ${corrPer === "tudo" ? "todo o período" : corrPer === "ano" ? (d.ano || new Date().getFullYear()) : d.tri + "º trimestre" + (d.ano && d.ano !== new Date().getFullYear() ? " de " + d.ano : "")}${filtro === "venda" ? " · vendas" : filtro === "locacao" ? " · locações" : ""}`;
-        // gráfico: os 10 maiores (o escolhido entra mesmo fora dos 10)
+        titulo.textContent = `VGC por ${parte === "parceiros" ? "parceiro" : "corretor"} — ${corrPer === "tudo" ? "todo o período" : corrPer === "ano" ? (d.ano || new Date().getFullYear()) : d.tri + "º trimestre" + (d.ano && d.ano !== new Date().getFullYear() ? " de " + d.ano : "")}${filtro === "venda" ? " · vendas" : filtro === "locacao" ? " · locações" : ""}`;
         let top = pessoas.filter(p => p.vgc > 0).slice(0, 10);
         const escolhido = corrSel ? mapa.get(corrSel) : null;
         if (escolhido && !top.includes(escolhido)) top = top.slice(0, 9).concat(escolhido);
-        barras(box, top.map(p => p.nome.split(" ").slice(0, 2).join(" ")), top.map(p => p.vgc), COR.s3, ref, curto, top.map(p => p.nome), {
-            vazio: "Nenhum negócio de corretor neste período.",
-            cores: top.map(p => corrSel && p.chave === corrSel ? COR.s2 : COR.s3),
+        barras(box, top.map(p => (p.tipo === "parceiro" ? "🤝 " : "") + p.nome.split(" ").slice(0, 2).join(" ")), top.map(p => p.vgc), COR.s3, ref, curto, top.map(p => p.nome), {
+            vazio: "Nenhum negócio neste período.",
+            cores: top.map(p => corrSel && p.chave === corrSel ? COR.s2 : p.tipo === "parceiro" ? COR.s1 : COR.s3),
             aoClicar: i => { corrSel = corrSel === top[i].chave ? "" : top[i].chave; corretores(d); },
-            dica: i => `<b>${h(top[i].nome)}</b><br>VGC: <b>${h(dinheiro(top[i].vgc))}</b><br>${top[i].negocios.size} negócio(s)${ref != null ? `<br>${top[i].vgc > ref ? "bateu a meta" : "abaixo da meta"} (${h(curto(ref))})` : ""}<br><i>toque para ver os negócios</i>`
+            dica: i => `<b>${h(top[i].nome)}</b>${top[i].tipo === "parceiro" ? " (parceiro)" : ""}<br>VGC: <b>${h(dinheiro(top[i].vgc))}</b><br>${top[i].negocios.size} negócio(s)<br><i>toque para ver os negócios</i>`
         });
         if (!pessoas.length) { lista.innerHTML = ""; return; }
         if (!escolhido) {
-            // ranking da equipe
-            const totVgc = pessoas.reduce((s, p) => s + p.vgc, 0);
-            lista.innerHTML = `<div class="pg-tabela pg-corr-tab"><table><thead><tr><th>#</th><th>Corretor</th><th>Negócios</th><th>VGV</th><th>VGC</th>${comMeta ? "<th>Meta</th><th>% da meta</th>" : ""}</tr></thead><tbody>
+            const totVgc = pessoas.reduce((s, p) => s + p.vgc, 0), totVgv = pessoas.reduce((s, p) => s + p.vgv, 0);
+            lista.innerHTML = `<div class="pg-tabela pg-corr-tab"><table><thead><tr><th>#</th><th>Nome</th><th>Negócios</th><th>VGV</th><th>VGC</th>${comMeta ? "<th>Meta</th><th>% da meta*</th>" : ""}</tr></thead><tbody>
                 ${pessoas.map((p, i) => { const m = metaDe.get(p.chave), mp = m && m.meta_prop != null ? Number(m.meta_prop) : null;
-                    return `<tr class="pg-corr-linha" data-corr="${h(p.chave)}" tabindex="0" title="Ver os negócios de ${h(p.nome)}"><td>${i + 1}º</td><td><b>${h(p.nome)}</b></td><td>${p.negocios.size}</td><td>${h(dinheiro(p.vgv))}</td><td><b>${h(dinheiro(p.vgc))}</b></td>${comMeta ? `<td>${mp != null ? h(dinheiro(mp)) : "—"}</td><td>${mp ? h(pctTxt(p.vgc / mp * 100)) : "—"}</td>` : ""}</tr>`; }).join("")}
-                </tbody><tfoot><tr><td></td><td><b>Total</b></td><td>${new Set(linhas.map(l => l.ref_id)).size}</td><td></td><td><b>${h(dinheiro(totVgc))}</b></td>${comMeta ? "<td></td><td></td>" : ""}</tr></tfoot></table></div>
-              <p class="pg-nota">VGV = valor dos imóveis dos negócios de cada corretor (negócio dividido conta para cada um). VGC = a parte da comissão que vale para a meta.</p>`;
+                    return `<tr class="pg-corr-linha" data-corr="${h(p.chave)}" tabindex="0" title="Ver os negócios de ${h(p.nome)}"><td>${i + 1}º</td><td>${p.tipo === "parceiro" ? "🤝 " : ""}<b>${h(p.nome)}</b></td><td>${p.negocios.size}</td><td>${h(dinheiro(p.vgv))}</td><td><b>${h(dinheiro(p.vgc))}</b></td>${comMeta ? `<td>${mp != null ? h(dinheiro(mp)) : "—"}</td><td>${mp && m ? h(pctTxt(Number(m.vgc || 0) / mp * 100)) : "—"}</td>` : ""}</tr>`; }).join("")}
+                </tbody><tfoot><tr><td></td><td><b>Total</b></td><td>${new Set(pessoas.flatMap(p => [ ...p.negocios ])).size}</td><td>${h(dinheiro(totVgv))}</td><td><b>${h(dinheiro(totVgc))}</b></td>${comMeta ? "<td></td><td></td>" : ""}</tr></tfoot></table></div>
+              <p class="pg-nota">VGC = a parte da comissão de cada um; com parceiro de fora, a parte do parceiro sai antes de dividir entre os corretores da casa. VGV = valor do imóvel na mesma proporção.${comMeta ? " * A % da meta segue a regra das metas (Comissões → Metas)." : ""} Mostrando: ${h((window.SKLBi && window.SKLBi.ROT_PARTE[parte]) || "")}.</p>`;
             lista.querySelectorAll("[data-corr]").forEach(tr => {
                 const ir = () => { corrSel = tr.dataset.corr; corretores(d); };
                 tr.addEventListener("click", ir);
@@ -535,17 +554,18 @@
             });
             return;
         }
-        // negócios do corretor escolhido
-        const dele = linhas.filter(l => chaveCorr(l) === corrSel).sort((a, b) => String(b.dia).localeCompare(String(a.dia)));
-        const tipo = l => l.finalidade === "venda" ? "Venda" : "Locação";
-        const origem = l => l.origem === "contrato_venda" ? `Contrato de venda nº ${l.numero || "—"}` : l.origem === "contrato_locacao" ? `Contrato de locação nº ${l.numero || "—"}` : "";
-        const pctCom = l => Number(l.valor) > 0 && l.comissao_total != null ? Number(l.comissao_total) / Number(l.valor) * 100 : null;
-        lista.innerHTML = `<div class="pg-corr-topo"><button type="button" class="pg-tab" data-corr-voltar>← Todos os corretores</button>
-              <div class="pg-corr-resumo"><span><b>${h(escolhido.nome)}</b></span><span>${escolhido.negocios.size} negócio(s)</span><span>VGV <b>${h(dinheiro(escolhido.vgv))}</b></span><span>VGC <b>${h(dinheiro(escolhido.vgc))}</b></span>${escolhido.temCom ? `<span>Comissão do corretor <b>${h(dinheiro(escolhido.comissao))}</b></span>` : ""}</div></div>
-            <div class="pg-tabela pg-corr-tab"><table><thead><tr><th>Código</th><th>Imóvel</th><th>Tipo</th><th>Data</th><th>Valor do imóvel</th><th>% comissão</th><th>Comissão total</th><th>% corretor</th><th>VGC</th><th>Comissão do corretor</th></tr></thead><tbody>
-              ${dele.map(l => `<tr><td>${h(l.codigo || "—")}</td><td>${h(l.imovel || "—")}${origem(l) ? `<br><small>${h(origem(l))}</small>` : ""}${l.com_parceiro ? `<br><small>🤝 com parceiro</small>` : ""}</td><td>${tipo(l)}</td><td>${h(dataBr(l.dia))}</td><td>${h(dinheiro(l.valor))}</td><td>${h(pctTxt(pctCom(l)))}</td><td>${h(dinheiro(l.comissao_total))}</td><td>${h(pctTxt(l.pct_corretor))}</td><td><b>${h(dinheiro(l.vgc))}</b></td><td>${l.comissao_corretor != null ? h(dinheiro(l.comissao_corretor)) : "—"}</td></tr>`).join("")}
-            </tbody><tfoot><tr><td></td><td><b>Total</b></td><td></td><td></td><td>${h(dinheiro(escolhido.vgv))}</td><td></td><td></td><td></td><td><b>${h(dinheiro(escolhido.vgc))}</b></td><td>${escolhido.temCom ? h(dinheiro(escolhido.comissao)) : "—"}</td></tr></tfoot></table></div>
-            <p class="pg-nota">“Comissão do corretor” aparece quando a divisão da comissão foi lançada no negócio. “—” = negócio sem divisão lançada.</p>`;
+        const itens = escolhido.itens.slice().sort((a, b) => String(b.d.dia).localeCompare(String(a.d.dia)));
+        const tipo = x => x.finalidade === "venda" ? "Venda" : "Locação";
+        const nCt = x => x.contrato_numero ? `Contrato nº ${x.contrato_numero}` : "";
+        const pctCom = x => x.valor > 0 && x.com ? x.com / x.valor * 100 : null;
+        const parc = x => x.parceiros.length ? `<br><small>🤝 ${h(x.parceiros.map(p => p.nome).join(", "))}: ${h(dinheiro(x.parc))}</small>` : "";
+        lista.innerHTML = `<div class="pg-corr-topo"><button type="button" class="pg-tab" data-corr-voltar>← Todos</button>
+              <div class="pg-corr-resumo"><span><b>${h(escolhido.nome)}</b>${escolhido.tipo === "parceiro" ? " (parceiro)" : ""}</span><span>${escolhido.negocios.size} negócio(s)</span><span>VGV <b>${h(dinheiro(escolhido.vgv))}</b></span><span>VGC <b>${h(dinheiro(escolhido.vgc))}</b></span>${escolhido.temCom ? `<span>Comissão do corretor <b>${h(dinheiro(escolhido.comissao))}</b></span>` : ""}</div></div>
+            <div class="pg-tabela pg-corr-tab"><table><thead><tr><th>Código</th><th>Imóvel</th><th>Tipo</th><th>Data</th><th>Valor do imóvel</th><th>% comissão</th><th>Comissão total</th><th>VGV (parte)</th><th>VGC (parte)</th><th>Comissão do corretor</th></tr></thead><tbody>
+              ${itens.map(it => { const x = it.d, l = it.linha;
+                return `<tr><td>${h(x.codigo || "—")}</td><td>${h(x.imovel || "—")}${nCt(x) ? `<br><small>${h(nCt(x))}</small>` : ""}${parc(x)}</td><td>${tipo(x)}</td><td>${h(dataBr(x.dia))}</td><td>${h(dinheiro(x.valor))}</td><td>${h(pctTxt(pctCom(x)))}</td><td>${h(dinheiro(x.com))}</td><td>${h(dinheiro(it.vgv))}</td><td><b>${h(dinheiro(it.vgc))}</b></td><td>${l && l.comissao_corretor != null ? h(dinheiro(l.comissao_corretor)) + (l.pct_corretor != null ? `<br><small>${h(pctTxt(l.pct_corretor))}</small>` : "") : "—"}</td></tr>`; }).join("")}
+            </tbody><tfoot><tr><td></td><td><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td>${h(dinheiro(escolhido.vgv))}</td><td><b>${h(dinheiro(escolhido.vgc))}</b></td><td>${escolhido.temCom ? h(dinheiro(escolhido.comissao)) : "—"}</td></tr></tfoot></table></div>
+            <p class="pg-nota">“Comissão do corretor” aparece quando a divisão da comissão foi lançada no negócio. Para ver tudo de um contrato, use “🔎 Contrato” no topo.</p>`;
         lista.querySelector("[data-corr-voltar]").addEventListener("click", () => { corrSel = ""; corretores(d); });
     }
     // 9. pendências: vencidas e próximos 30 dias, com baixa e data programada ali mesmo

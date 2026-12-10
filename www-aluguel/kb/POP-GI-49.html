@@ -1,0 +1,101 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @media screen{ body{padding:16px 0 28px;background:#fff} .folha{padding:0 16px} }
+  @media screen and (max-width:720px){
+    body{font-size:15px} .cab{grid-template-columns:1fr} .cab img{max-height:96px}
+    .meta{border-left:0;border-top:1px solid var(--linha)} .ficha{grid-template-columns:1fr} .ficha dt{border-bottom:0}
+    .duas{grid-template-columns:1fr} .figura img,.duas .figura img{max-height:none} h1{font-size:20px}
+  }
+</style><meta charset="utf-8"><title>POP-GI-49 · Configurar e acompanhar a comissão do gestor (Financeiro Gestor)</title><style>
+  :root{--navy:#0a2a66;--azul:#1e8fd6;--ouro:#c9962c;--texto:#1d2633;--suave:#5b6675;--linha:#d9e1ec}
+  @page{size:A4;margin:12mm 14mm 15mm 14mm;
+    @bottom-left{content:"SKL Geo Soluções  ·  contato@sklgeosolucoes.com.br  ·  (66) 9.9273-7646";font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}
+    @bottom-right{content:"POP-GI-49  ·  página " counter(page) " de " counter(pages);font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}}
+  *{box-sizing:border-box} html,body{margin:0;background:#fff}
+  body{font:9.5pt/1.5 "Segoe UI",Arial,sans-serif;color:var(--texto);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha{max-width:182mm;margin:0 auto}
+  .cab{display:grid;grid-template-columns:52mm 1fr 44mm;gap:10px;align-items:stretch;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+  .cab img{width:100%;height:100%;min-height:24mm;object-fit:cover;display:block}
+  .cab-txt{padding:8px 4px;display:flex;flex-direction:column;justify-content:center}
+  .tipo{font-size:7.6pt;font-weight:800;letter-spacing:.14em;color:var(--ouro)}
+  h1{margin:2px 0 2px;font-size:15pt;line-height:1.15;color:var(--navy)}
+  .modulo{margin:0;font-size:8.8pt;color:var(--azul);font-weight:600}
+  .meta{border-left:1px solid var(--linha);background:#f6f8fb;font-size:8pt;display:grid;align-content:center;padding:6px 10px;gap:2px}
+  .meta div{display:flex;justify-content:space-between;gap:8px}
+  .meta span{color:var(--suave)} .meta b{color:var(--navy)}
+  .faixa{height:3px;background:linear-gradient(90deg,var(--ouro),#f0cf74 45%,transparent);border-radius:2px;margin:9px 0 10px}
+  .ficha{display:grid;grid-template-columns:34mm 1fr;border:1px solid var(--linha);border-radius:10px;overflow:hidden;font-size:9pt;margin-bottom:10px}
+  .ficha dt{background:#f4f7fb;color:var(--navy);font-weight:700;padding:5px 9px;border-bottom:1px solid var(--linha)}
+  .ficha dd{margin:0;padding:5px 10px;border-bottom:1px solid var(--linha)}
+  .ficha dt:nth-last-of-type(1),.ficha dd:last-of-type{border-bottom:0}
+  h2{font-size:11pt;color:var(--navy);margin:12px 0 5px;padding-bottom:2px;border-bottom:1.5px solid var(--linha);break-after:avoid}
+  ol.passos{margin:4px 0 6px;padding-left:0;list-style:none;counter-reset:p}
+  ol.passos > li{counter-increment:p;position:relative;padding:0 0 6px 30px;margin:0}
+  ol.passos > li::before{content:counter(p);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:9pt;display:flex;align-items:center;justify-content:center}
+  ul{margin:3px 0 6px;padding-left:18px} li{margin:0 0 3px}
+  .figura{text-align:center;margin:7px 0 4px;break-inside:avoid}
+  .figura img{max-width:100%;max-height:96mm;border:1px solid var(--linha);border-radius:8px}
+  .figura.estreita img{max-height:110mm}
+  .duas .figura img,.duas .figura.estreita img{max-height:72mm}
+  .legenda{font-size:8pt;color:var(--suave);margin-top:2px}
+  .duas{display:grid;grid-template-columns:1.8fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+  .atencao{background:#fff8e6;border:1px solid #f0dca6;border-left:4px solid var(--ouro);border-radius:0 8px 8px 0;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .atencao p{margin:0 0 3px}
+  .bt{display:inline-block;background:#e9f1fa;border:1px solid #cddcee;border-radius:5px;padding:0 5px;font-weight:600;color:var(--navy);font-size:8.6pt;white-space:nowrap}
+  h3{font-size:10pt;color:var(--navy);margin:10px 0 4px;break-after:avoid}
+  table.tabela{width:100%;border-collapse:collapse;font-size:8.6pt;margin:4px 0 6px;break-inside:avoid}
+  table.tabela th,table.tabela td{border:1px solid var(--linha);padding:4px 7px;text-align:left;vertical-align:top}
+  table.tabela th{background:#f4f7fb;color:var(--navy)}
+  .errado,.certo,.porque{border-radius:8px;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .errado{background:#fdeeee;border:1px solid #f2c4c4;border-left:4px solid #c62828}
+  .certo{background:#ecf7ef;border:1px solid #bfe0c8;border-left:4px solid #2e7d32}
+  .porque{background:#eef4fb;border:1px solid #cddcee;border-left:4px solid var(--azul)}
+  .errado b.tag,.certo b.tag,.porque b.tag{display:block;font-size:8pt;letter-spacing:.08em;margin-bottom:2px}
+  .errado b.tag{color:#c62828} .certo b.tag{color:#2e7d32} .porque b.tag{color:var(--azul)}
+  .errado p,.certo p,.porque p{margin:0 0 3px}
+  table.conta{border-collapse:collapse;font-size:9pt;margin:4px 0;break-inside:avoid}
+  table.conta td{padding:2px 10px 2px 0} table.conta td.v{text-align:right;font-weight:700} table.conta tr.tot td{border-top:1px solid #9aa6b5;font-weight:800}
+  table.controle{width:100%;border-collapse:collapse;font-size:8.2pt;margin-top:4px}
+  table.controle th,table.controle td{border:1px solid var(--linha);padding:3px 7px;text-align:left}
+  table.controle th{background:#f4f7fb;color:var(--navy)}</style></head>
+<body><div class="folha">
+<header class="cab">
+  <img src="banner.jpg" alt="SKL Geo Soluções">
+  <div class="cab-txt"><span class="tipo">PROCEDIMENTO OPERACIONAL PADRÃO</span><h1>Configurar e acompanhar a comissão do gestor (Financeiro Gestor)</h1><p class="modulo">SKL Gestão Imobiliária · Financeiro Gestor (menu, abaixo do Financeiro)</p></div>
+  <div class="meta"><div><span>Código</span><b>POP-GI-49</b></div><div><span>Versão</span><b>1.0</b></div>
+    <div><span>Vigência</span><b>10/12/2026</b></div><div><span>Sistema</span><b>0.23.0</b></div></div>
+</header>
+<div class="faixa"></div>
+<dl class="ficha"><dt>Objetivo</dt><dd>Calcular sozinho quanto o gestor tem a receber em cada mês, pelas faixas combinadas, e controlar o que já foi pago.</dd><dt>Aplicação</dt><dd>Imobiliárias que pagam ao gestor um % sobre as comissões recebidas.</dd><dt>Responsáveis</dt><dd>Central, administrador e financeiro (configuram a regra e registram os pagamentos). O gestor vê só o dele.</dd><dt>Pré-requisitos</dt><dd>Função “Financeiro Gestor” ligada (já vem ligada). As comissões precisam estar lançadas com as datas de recebimento.</dd><dt>Resultado esperado</dt><dd>A cada comissão que a imobiliária recebe, entra o valor do gestor no mês. A tela mostra a pagar, previsto, pago e saldo, por mês, trimestre ou ano.</dd></dl>
+<h2>1. Procedimento</h2>
+<ol class="passos">
+      <li>Abra <span class="bt">Financeiro Gestor</span> no menu. Na primeira vez, toque em <span class="bt">+ Adicionar gestor</span>, escolha a pessoa e confira as faixas (já vêm as combinadas: até R$ 150 mil 2,25%; até R$ 200 mil 2,5%; até R$ 250 mil 2,75%; até R$ 500 mil 3%; acima 3,5%).
+        <div class="figura"><img src="img/139_gestor_editar.jpg" alt=""><div class="legenda">A regra do gestor: faixas, base, desconto nas vendas próprias e parceiro.</div></div></li>
+      <li>Escolha as opções da regra (explicadas abaixo) e toque em <span class="bt">Salvar</span>.</li>
+      <li>Na tela, escolha <span class="bt">Mês</span>, <span class="bt">Trimestre</span>, <span class="bt">Ano</span> ou <span class="bt">Tudo</span> e use ‹ › para mudar o período. Os quadros mostram <b>A pagar</b> (comissões já recebidas), <b>Previsto</b> (parcelas que ainda vão entrar), <b>Já pago</b> e <b>Saldo</b>. Os botões Tudo / Venda / Aluguel separam por tipo.
+        <div class="figura"><img src="img/137_gestor.jpg" alt=""><div class="legenda">Financeiro Gestor: resumo do período.</div></div></li>
+      <li>Toque na linha <b>Regra de …</b> para ver a explicação da conta.
+        <div class="figura"><img src="img/138_gestor_regra.jpg" alt=""><div class="legenda">A regra explicada na própria tela.</div></div></li>
+      <li>Em <b>Mês a mês</b>, veja a faixa de cada mês e toque em <span class="bt">Registrar pagamento</span> quando pagar o gestor. Informe valor, data e observação.
+        <div class="figura"><img src="img/141_gestor_meses.jpg" alt=""><div class="legenda">Mês a mês: faixa, a pagar, previsto, pago e saldo.</div></div>
+        <div class="figura"><img src="img/140_gestor_pagar.jpg" alt=""><div class="legenda">Registrar o pagamento ao gestor.</div></div></li>
+    </ol>
+    <h3>As opções da regra</h3>
+    <table class="tabela"><tr><th>Opção</th><th>O que faz</th></tr>
+      <tr><td>Faixa pelo total do mês de</td><td><b>VGV</b> = soma do valor dos imóveis vendidos/alugados no mês. <b>VGC</b> = soma das comissões geradas no mês. A faixa é a do mês em que o negócio foi fechado.</td></tr>
+      <tr><td>% calculado sobre</td><td>A comissão que a imobiliária recebe (padrão) ou o valor do negócio. Vale proporcional a cada parcela recebida.</td></tr>
+      <tr><td>Vendas do próprio gestor</td><td>O % cai N pontos (padrão 1). Ex.: 3% vira 2%. Se ele dividiu o negócio com outro corretor, o desconto vale só na parte dele.</td></tr>
+      <tr><td>Negócio com parceiro de fora</td><td><b>Integral</b>: conta o negócio inteiro, como gestor da imobiliária. <b>Só a parte da casa</b>: tira a parte do parceiro antes de calcular. Escolha o que foi combinado com o gestor.</td></tr>
+      <tr><td>Vale a partir de</td><td>Só entram as comissões recebidas a partir dessa data.</td></tr></table>
+    <div class="duas"><div class="figura estreita"><img src="img/146_gestor_cel.jpg" alt=""><div class="legenda">No celular, o mesmo resumo.</div></div><div>
+      <p>O gestor que tem regra vê o item <b>Financeiro Gestor</b> com os <b>próprios valores</b>, sem poder mudar a regra.</p>
+      <p>Para desligar o item, use Configurações → Funções da imobiliária → <b>Financeiro Gestor</b>.</p>
+      <div class="figura"><img src="img/142_funcao.jpg" alt=""><div class="legenda">A função no quadro Funções da imobiliária.</div></div></div></div>
+<h2>2. Pontos de atenção</h2><div class="atencao"><p>Com faixas pelo <b>VGV</b>, um mês com vendas grandes já cai na última faixa. Se a faixa combinada for pela comissão do mês, escolha <b>VGC</b>.</p>
+      <p>O valor do gestor só vai para “A pagar” quando a imobiliária <b>recebe</b> a comissão (botão ✓ Recebi). Antes disso fica em “Previsto”.</p>
+      <p>Registrar o pagamento aqui não lança despesa no Financeiro: se quiser, lance também em Contas a pagar.</p></div>
+<h2>3. Controle do documento</h2>
+<table class="controle"><tr><th>Elaborado por</th><th>Versão</th><th>Data</th><th>Alteração</th></tr>
+  <tr><td>SKL Geo Soluções</td><td>1.0</td><td>10/12/2026</td><td>Emissão inicial.</td></tr></table>
+</div></body></html>

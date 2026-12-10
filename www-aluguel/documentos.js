@@ -604,5 +604,7 @@ Testemunhas:
         window.SKLFinanceiro.imprimir(html);
     }
 
-    window.SKLDocumentos = { iniciar, aoAbrirContrato, anexos, anexosNovos, abrirInforme, extenso, valoresContrato };
+    // 10/12/2026: contrato-pdf.js usa o modelo e o preenchimento para montar o contrato com o bloco de assinaturas escolhido
+    const modeloPadrao = tipo => { const m = modelos.find(x => x.tipo === tipo && x.padrao) || modelos.find(x => x.tipo === tipo); return m ? m.conteudo : null; };
+    window.SKLDocumentos = { iniciar, aoAbrirContrato, anexos, anexosNovos, abrirInforme, extenso, valoresContrato, textoParaHtml, modeloPadrao, MODELO_CONTRATO };
 })();

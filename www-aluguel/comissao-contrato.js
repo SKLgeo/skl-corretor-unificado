@@ -51,6 +51,15 @@
           <button id="finComAddRec" type="button" class="text-button">+ Recebimento</button>
           <p id="finComRecNota" class="muted-text fin-pg-nota"></p>
           <h4 class="fin-com-h">2 · Repasse para corretores e parceiros</h4>
+          <details class="fin-com-ajuda"><summary>Como funciona o % de cada pessoa?</summary>
+            <p>Escolha em “% calculado sobre” de onde sai o percentual de cada pessoa:</p>
+            <ul>
+              <li><b>Sobra depois dos parceiros</b>: a comissão da imobiliária menos o que vai para os parceiros de fora. É o mais comum para o corretor da casa.</li>
+              <li><b>Comissão total</b>: a comissão inteira da imobiliária.</li>
+              <li id="finComAjudaVenda"><b>Valor da venda</b>: o valor do imóvel. Ex.: venda de R$ 250.000 com 2% para o corretor = R$ 5.000.</li>
+            </ul>
+            <p>Ao lado de cada % aparece a conta pronta. Se preferir, digite direto o valor em R$.</p>
+          </details>
           <div id="finComRegras" class="fin-com-lista"></div>
           <div class="fin-com-botoes">
             <button id="finComAddPessoa" type="button" class="text-button">+ Pessoa</button>
@@ -174,16 +183,21 @@
     // 18/11/2026 (Cerrado: "o parceiro fica com 50% do total e o % do corretor é sobre o que sobra"): cada linha diz sobre o que
     // o % é calculado. "total" = a comissão inteira; "sobra" = a comissão menos o que vai para os parceiros de fora.
     // Parceiro é sempre sobre o total. Linha antiga sem "sobre" continua sobre o total (o valor gravado não muda sozinho).
-    const sobreDe = r => r.tipo === "corretor" && r.sobre === "sobra" ? "sobra" : "total";
+    // 10/12/2026 (Cerrado: "% do corretor sobre o valor da venda"): terceira opção "venda" (valor do imóvel na venda, aluguel na
+    // locação). Nada muda nas linhas já salvas: sem "sobre", o corretor continua sobre o total.
+    const sobreDe = r => r.sobre === "venda" ? "venda" : r.tipo === "corretor" && r.sobre === "sobra" ? "sobra" : "total";
+    const valorNegocio = () => (op && op.valorNegocio ? op.valorNegocio() : 0) || 0;
+    const rotVenda = () => op && op.tipo === "venda" ? "Valor da venda" : "Valor do aluguel";
+    const baseDe = r => sobreDe(r) === "sobra" ? sobra() : sobreDe(r) === "venda" ? valorNegocio() : total();
     function parteParceiros() {
         const t = total();
-        return regras.filter(r => r.tipo !== "corretor").reduce((s, r) => s + (num(r.valor) || (num(r.pct) ? t * num(r.pct) / 100 : 0)), 0);
+        return regras.filter(r => r.tipo !== "corretor").reduce((s, r) => s + (num(r.valor) || (num(r.pct) ? (sobreDe(r) === "venda" ? valorNegocio() : t) * num(r.pct) / 100 : 0)), 0);
     }
     const sobra = () => Math.max(0, total() - parteParceiros());
     function valorDa(r) {
         if (num(r.valor)) return num(r.valor);
         if (!num(r.pct)) return 0;
-        return (sobreDe(r) === "sobra" ? sobra() : total()) * num(r.pct) / 100;
+        return baseDe(r) * num(r.pct) / 100;
     }
     // transforma as regras em repasses com data e valor (é isto que vai para o banco)
     function expandir() {
@@ -244,9 +258,10 @@
               <label class="fin-com-pessoa"><span>Quem recebe</span><select data-k="pessoa"${editar ? "" : " disabled"}><option value="">Escolha…</option>${optsPessoa(r)}</select>
                 <input data-k="nome" placeholder="Nome do parceiro" autocomplete="off" value="${h(r.nome || "")}"${r.tipo !== "corretor" && !r.parceiro_id ? "" : " hidden"}${editar ? "" : " disabled"} /></label>
               <label class="fcr-pct"><span>%</span><input data-k="pct" inputmode="decimal" autocomplete="off" value="${h(r.pct || "")}"${editar ? "" : " disabled"} /></label>
-              <label class="fin-com-sobre"><span>% calculado sobre</span>${r.tipo === "corretor"
-                ? `<select data-k="sobre"${editar ? "" : " disabled"}><option value="sobra"${sobreDe(r) === "sobra" ? " selected" : ""}>Sobra depois dos parceiros</option><option value="total"${sobreDe(r) === "total" ? " selected" : ""}>Comissão total</option></select>`
-                : `<em class="fin-com-fixo">Comissão total</em>`}<small class="fin-com-calc" data-calc="${i}"></small></label>
+              <label class="fin-com-sobre"><span>% calculado sobre</span><select data-k="sobre"${editar ? "" : " disabled"}>
+                ${r.tipo === "corretor" ? `<option value="sobra"${sobreDe(r) === "sobra" ? " selected" : ""}>Sobra depois dos parceiros</option>` : ""}
+                <option value="total"${sobreDe(r) === "total" ? " selected" : ""}>Comissão total</option>
+                <option value="venda"${sobreDe(r) === "venda" ? " selected" : ""}>${rotVenda()}</option></select><small class="fin-com-calc" data-calc="${i}"></small></label>
               <label class="fcr-valor"><span>ou valor (R$)</span><input data-k="valor" inputmode="decimal" autocomplete="off" value="${h(r.valor || "")}"${editar ? "" : " disabled"} /></label>
               <label class="fcr-quando"><span>Quando paga</span><select data-k="quando"${editar ? "" : " disabled"}><option value="recebimento"${r.quando !== "data" ? " selected" : ""}>Junto com cada recebimento</option><option value="data"${r.quando === "data" ? " selected" : ""}>Numa data</option></select></label>
               <label class="fcr-dia"${r.quando === "data" ? " hidden" : ""}><span>Dias depois de receber</span><input data-k="dias" type="number" min="0" max="365" value="${h(r.dias || 0)}"${editar ? "" : " disabled"} /></label>
@@ -263,6 +278,7 @@
                     r.tipo = t === "c" ? "corretor" : "parceiro"; r.usuario_id = t === "c" ? id : ""; r.parceiro_id = t === "p" ? id : "";
                     if (t !== "n") r.nome = "";
                     if (r.tipo === "corretor" && !r.sobre) r.sobre = "sobra";
+                    if (r.tipo !== "corretor" && r.sobre === "sobra") r.sobre = "total";
                     mexeu = true; desenhar(); return;
                 }
                 r[k] = inp.value;
@@ -325,8 +341,9 @@
         document.querySelectorAll("#finComRegras [data-calc]").forEach(el => {
             const r = regras[Number(el.dataset.calc)];
             if (!r || num(r.valor) || !num(r.pct)) { el.textContent = ""; return; }
-            const base = sobreDe(r) === "sobra" ? sobra() : total();
-            el.textContent = base ? `${String(r.pct).replace(".", ",")}% de ${dinheiro(base)} = ${dinheiro(valorDa(r))}` : "";
+            const base = baseDe(r);
+            const nomeBase = sobreDe(r) === "venda" ? (op.tipo === "venda" ? " (valor da venda)" : " (aluguel)") : sobreDe(r) === "sobra" ? " (sobra)" : " (comissão)";
+            el.textContent = base ? `${String(r.pct).replace(".", ",")}% de ${dinheiro(base)}${nomeBase} = ${dinheiro(valorDa(r))}` : "";
         });
         box.querySelectorAll("[data-com-pagar]").forEach(b => b.addEventListener("click", () => marcarPago(b.dataset.comPagar, b)));
         resumo();
@@ -348,7 +365,7 @@
         const dados = {
             recebimentos: abertos.map(r => ({ vencimento: r.vencimento, valor: num(r.valor), observacao: (r.observacao || "").trim() })),
             config: { modo: modo(), dias: Number($("finComDias").value) || 0, qtd: Number($("finComQtd").value) || 3, primeira: Number($("finComPrimeira").value) || 0,
-                intervalo: $("finComIntervalo").value, repasses: regras.map(r => ({ tipo: r.tipo, usuario_id: r.usuario_id || "", parceiro_id: r.parceiro_id || "", nome: r.nome || "", pct: r.pct || "", valor: r.valor || "", sobre: r.tipo === "corretor" ? sobreDe(r) : "total", quando: r.quando || "recebimento", dias: Number(r.dias) || 0, vencimento: r.vencimento || "" })) }
+                intervalo: $("finComIntervalo").value, repasses: regras.map(r => ({ tipo: r.tipo, usuario_id: r.usuario_id || "", parceiro_id: r.parceiro_id || "", nome: r.nome || "", pct: r.pct || "", valor: r.valor || "", sobre: sobreDe(r), quando: r.quando || "recebimento", dias: Number(r.dias) || 0, vencimento: r.vencimento || "" })) }
         };
         if (!travado) dados.repasses = expandir();
         const { error } = await op.ctx.sb.rpc(op.tipo === "venda" ? "contrato_venda_salvar_comissao" : "contrato_aluguel_salvar_comissao", { p_contrato: contratoId, p_dados: dados });

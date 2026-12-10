@@ -263,3 +263,105 @@ body.sem-contrato_garantia_itens #finCtLocacaoCampos [data-garantia-itens]{displ
 .fin-ct-div-valor{white-space:nowrap;color:#5b6675;font-size:12px;min-width:92px;text-align:right}
 .fin-ct-div-igual{justify-self:start;font-size:13px}
 @media (max-width:560px){.fin-ct-div-linha{grid-template-columns:auto minmax(0,1fr) auto}.fin-ct-div-valor{grid-column:2/-1;text-align:left;min-width:0}}
+
+/* ===== 10/12/2026 (Cerrado): comissão nos dois sentidos, ranking, histórico do contrato, Financeiro Gestor, contrato em PDF ===== */
+.fin-com-ajuda{margin:4px 0 10px;font-size:13px;color:#33474f}
+.fin-com-ajuda summary{cursor:pointer;color:var(--navy);font-weight:700}
+.fin-com-ajuda ul{margin:6px 0 6px 18px;padding:0}
+.fin-com-ajuda li{margin:3px 0}
+/* Indicadores: ranking e busca de contrato */
+.rk-abas{display:flex;gap:6px;flex-wrap:wrap}
+.rk-abas button,.gs-chips button{border:1px solid #cfe2e6;background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;color:#21343b}
+.rk-abas button[aria-pressed="true"],.gs-chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+#painelRankParte{border:1px solid #cfe2e6;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;background:#fff}
+#painelRankingBloco .painel-captacao-topo{flex-wrap:wrap;gap:10px}
+#painelCaptacaoBloco{margin-top:10px}
+#painelCaptacaoBloco h4{margin:0;color:var(--navy)}
+.ct-busca{display:inline-flex;gap:6px;align-items:center}
+.ct-busca input{width:120px;border:1px solid #cfe2e6;border-radius:10px;padding:8px 10px;font:inherit}
+.pg-ct-busca{display:inline-flex;gap:4px;align-items:center}
+.pg-ct-busca input{width:96px;border:1px solid #cfe2e6;border-radius:999px;padding:8px 12px;font:inherit;font-size:13.5px;background:#fff}
+/* histórico do contrato */
+dialog.ct-hist-dialog{width:min(1000px,calc(100% - 20px))}
+.ct-hist-card{max-height:92vh}
+.ct-hist-busca{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ct-hist-busca input{width:150px;border:1px solid #cfe2e6;border-radius:10px;padding:9px 11px;font:inherit}
+.ct-hist-sec{border-top:2px solid var(--navy);padding-top:10px;margin-top:6px}
+.ct-hist-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ct-hist-topo h3{margin:0;color:var(--navy)}
+.ct-hist-sit{font-size:12px;background:#eef5f7;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle;color:#33474f}
+.ct-hist-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.ct-hist-sec h4{margin:14px 0 6px;color:var(--navy)}
+.ct-hist-dados{width:100%;border-collapse:collapse;min-width:0!important;font-size:13.5px}
+.ct-hist-dados th{text-align:left;color:var(--muted);font-weight:700;padding:5px 10px 5px 0;width:34%;vertical-align:top;white-space:normal}
+.ct-hist-dados td{padding:5px 0;border-bottom:1px solid #edf2f4}
+.ct-hist-tab table{min-width:0!important;font-size:13px}
+.ct-hist-aviso{background:#fff6e5;border:1px solid #f1d49a;border-radius:10px;padding:8px 12px;font-size:13px}
+.ct-hist-ev{margin:0;padding-left:18px;font-size:13px}
+.ct-ok{color:#1c7c4a;font-weight:700}
+.ct-atraso{color:#b3261e;font-weight:700}
+.ct-hist-doc .ct-hist-acoes{display:none}
+/* Financeiro Gestor */
+.gs-intro{margin:0 0 10px}
+.gs-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.gs-pessoa{display:flex;gap:6px;align-items:center}
+.gs-pessoa span{font-size:13px;color:var(--muted);font-weight:700}
+.gs-pessoa select{border:1px solid #cfe2e6;border-radius:10px;padding:8px 10px;font:inherit}
+.gs-chips{display:flex;gap:6px;flex-wrap:wrap}
+.gs-nav{display:flex;gap:8px;align-items:center}
+.gs-nav button{border:1px solid #cfe2e6;background:#fff;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.gs-nav b{min-width:150px;text-align:center}
+.gs-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.gs-card{background:#fff;border:1px solid #dfeaed;border-radius:16px;padding:14px 16px;display:grid;gap:3px}
+.gs-card span{font-size:12.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.gs-card strong{font-size:22px;color:var(--navy)}
+.gs-card small{font-size:12px;color:var(--muted)}
+.gs-saldo{border-color:var(--gold)}
+.gs-regra{margin-bottom:14px}
+.gs-regra summary{cursor:pointer;font-size:14px;line-height:1.6}
+.gs-regra summary .fin-mini{margin-left:8px}
+.gs-explica{font-size:13.5px;color:#33474f}
+.gs-explica ul{margin:4px 0 8px 18px;padding:0}
+.gs-tab{min-width:0!important;font-size:13.5px}
+.gs-vazio h3{margin-top:0}
+dialog.gs-dialog{width:min(680px,calc(100% - 20px))}
+.gs-dialog label{display:grid;gap:4px}
+.gs-dialog label>span{font-size:13px;color:var(--muted);font-weight:700}
+.gs-dialog input,.gs-dialog select{border:1px solid #cfe2e6;border-radius:10px;padding:9px 11px;font:inherit}
+.gs-faixas{display:grid;gap:6px}
+.gs-faixas>span{font-size:13px;color:var(--muted);font-weight:700}
+.gs-faixa{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end}
+.gs-checks{display:flex;gap:16px;flex-wrap:wrap}
+.gs-checks label{display:flex;gap:6px;align-items:center}
+/* contrato em PDF */
+.ct-pdf-box{display:grid;gap:10px;margin:10px 0;padding:12px;border:1px dashed #cfe2e6;border-radius:14px}
+.ct-pdf-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ct-pasta-linha{display:flex;gap:6px;flex-wrap:wrap}
+.ct-pasta-linha input{flex:1 1 260px;border:1px solid #cfe2e6;border-radius:10px;padding:8px 10px;font:inherit}
+dialog.ct-pdf-dialog{width:min(720px,calc(100% - 20px))}
+.ct-pdf-checks{display:grid;gap:6px}
+.ct-pdf-checks label{display:flex;gap:8px;align-items:center}
+.ct-pdf-corr{display:grid;gap:8px}
+.ct-pdf-linha{display:grid;grid-template-columns:1.3fr 1.3fr 1fr auto;gap:8px;align-items:end}
+.ct-pdf-linha label{display:grid;gap:3px}
+.ct-pdf-linha label>span{font-size:12.5px;color:var(--muted);font-weight:700}
+.ct-pdf-linha select,.ct-pdf-linha input{border:1px solid #cfe2e6;border-radius:10px;padding:8px 10px;font:inherit;min-width:0}
+.ct-pdf-doc h3{text-align:center}
+.ct-pdf-doc .ct-num{text-align:center;color:var(--muted)}
+.ct-pdf-doc p{text-align:justify}
+.ct-parc{width:100%;border-collapse:collapse;min-width:0!important;margin:6px 0 10px;font-size:13px}
+.ct-parc th,.ct-parc td{border:1px solid #d6e0e4;padding:5px 8px;text-align:left}
+.ct-local{margin-top:26px}
+.ct-ass-grade{display:grid;grid-template-columns:1fr 1fr;gap:42px 34px;margin:34px 0 10px;break-inside:avoid}
+.ct-ass{display:grid;gap:2px;text-align:center;font-size:12.5px;break-inside:avoid}
+.ct-ass-linha{border-top:1px solid #1d2b33;margin-bottom:4px}
+.ct-ass span{font-weight:700;letter-spacing:.02em}
+.ct-ass small{color:#4d5f66}
+@media (max-width:780px){
+  .ct-pdf-linha{grid-template-columns:1fr}
+  .gs-faixa{grid-template-columns:1fr 90px auto}
+  .gs-nav b{min-width:0}
+}
+@media screen and (max-width:780px){.ct-ass-grade{grid-template-columns:1fr}}
+.ct-pdf-checks label,.gs-checks label{display:flex!important;grid-template-columns:none;gap:8px;align-items:center;justify-content:flex-start;text-align:left;font-weight:600}
+.ct-pdf-checks input[type=checkbox],.gs-checks input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;padding:0}

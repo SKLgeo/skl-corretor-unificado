@@ -58,7 +58,7 @@
     const MARCA = window.SKL_MARCA || {};
     const SUPABASE_URL = MARCA.supabase_url || "https://xigwlofqkmiibzbongkn.supabase.co";
     const SUPABASE_ANON_KEY = MARCA.supabase_anon_key || "sb_publishable_mqppAm9n79xl6rYafzXyNQ_mGVoX3Vd";
-    const APP_VERSION = "0.22.0";
+    const APP_VERSION = "0.23.0";
     const FOTOS_BUCKET = "fotos-construcoes";
     const CARTEIRA_ESCOLHIDA_KEY = "sklu_alugueis_carteira_escolhida";
     const CENTRO_PADRAO = [ -15.793889, -47.882778 ];
@@ -1064,6 +1064,10 @@
         if (window.SKLResumoSemanal) await seguro("resumo da semana", () => window.SKLResumoSemanal.iniciar(contextoExtras()));
         if (window.SKLFinanceiro) await seguro("financeiro", () => window.SKLFinanceiro.iniciar(contextoFinanceiro()));
         if (window.SKLPainel) await seguro("painel", () => window.SKLPainel.iniciar({ ...contextoFinanceiro(), showPage }));
+        // 10/12/2026: histórico do contrato pelo número, Financeiro Gestor e contrato em PDF com assinaturas
+        if (window.SKLContratoHist) await seguro("histórico do contrato", () => window.SKLContratoHist.iniciar({ ...contextoFinanceiro(), showPage }));
+        if (window.SKLFinGestor) await seguro("financeiro gestor", () => window.SKLFinGestor.iniciar({ ...contextoFinanceiro(), showPage }));
+        if (window.SKLContratoPdf) await seguro("contrato em PDF", () => window.SKLContratoPdf.iniciar(contextoFinanceiro()));
         if (window.SKLBusca) await seguro("busca no sistema", () => window.SKLBusca.iniciar({ ...contextoExtras(), showPage, abrirImovel: id => { const c = construcoes.get(id); if (c) openConstrucaoDialog(c); } }));
         if (window.SKLFiscal) await seguro("fiscal", () => window.SKLFiscal.iniciar(contextoFinanceiro()));
         if (window.SKLConciliacao) await seguro("extrato do banco", () => window.SKLConciliacao.iniciar(contextoFinanceiro()));
@@ -1092,6 +1096,7 @@
         if (window.SKLCRM) window.SKLCRM.sair();
         if (window.SKLPropostas) window.SKLPropostas.sair();
         if (window.SKLFinanceiro) window.SKLFinanceiro.sair();
+        { const ng = $("navGestor"); if (ng) ng.hidden = true; }
         if (window.SKLDivisao) window.SKLDivisao.sair();
         if (window.SKLMetas) window.SKLMetas.sair();
         if (window.SKLPainel) window.SKLPainel.sair();
@@ -1135,12 +1140,13 @@
         $(`page-${page}`).classList.add("active-page");
         const titles = {
             hoje: "Hoje", conta: "Minha conta", dashboard: "Visão geral", negociacoes: "Negociações", agenda: "Agenda", indicadores: "Indicadores", clientes: "Clientes", construcoes: "Imóveis", interesses: "Interesses", corretores: "Equipe", comissoes: podeGerenciar() || (currentUser && currentUser.papel === "financeiro") ? "Comissões" : "Minhas comissões",
-            settings: "Configurações", financeiro: "Financeiro", propostas: "Proposta de negócios", portais: "Portais imobiliários", tutoriais: "Tutoriais", cadastros: podeGerenciar() ? "Cadastros dos corretores" : "Meus cadastros"
+            settings: "Configurações", financeiro: "Financeiro", gestor: "Financeiro Gestor", propostas: "Proposta de negócios", portais: "Portais imobiliários", tutoriais: "Tutoriais", cadastros: podeGerenciar() ? "Cadastros dos corretores" : "Meus cadastros"
         };
         $("pageTitle").textContent = titles[page] || page;
         if (page === "construcoes" && mapaVisivel) setTimeout(() => { ensureMap(); map && map.invalidateSize(); }, 60);
         if (window.SKLCRM) window.SKLCRM.aoMostrar(page);
         if (page === "financeiro" && window.SKLFinanceiro) window.SKLFinanceiro.aoMostrar();
+        if (page === "gestor" && window.SKLFinGestor) window.SKLFinGestor.aoMostrar();
         if (page === "propostas" && window.SKLPropostas) window.SKLPropostas.aoMostrar();
         if (page === "portais" && window.SKLPortais) window.SKLPortais.aoMostrar();
         if (page === "tutoriais" && window.SKLTutoriais) window.SKLTutoriais.aoMostrar();

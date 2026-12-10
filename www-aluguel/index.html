@@ -101,6 +101,7 @@
         <button class="nav-button" id="navCorretores" data-page="corretores"><span>◔</span> Equipe</button>
         <button class="nav-button" id="navComissoes" data-page="comissoes"><span>%</span> Comissões</button>
         <button class="nav-button" id="navFinanceiro" data-page="financeiro" hidden><span>$</span> <em class="nav-texto">Financeiro</em><b id="navFinanceiroBadge" class="nav-badge" hidden>0</b></button>
+        <button class="nav-button" id="navGestor" data-page="gestor" hidden><span>$</span> <em class="nav-texto">Financeiro Gestor</em></button>
         <button class="nav-button" data-page="settings"><span>⚙</span> Configurações</button>
         <button class="nav-button" id="navTutoriais" data-page="tutoriais"><span>📘</span> Tutoriais</button>
       </nav>
@@ -281,6 +282,7 @@
           <select id="painelCorretor"></select>
           <select id="painelPadrao"><option value="">Todos os padrões</option><option value="economico">Econômico</option><option value="medio">Médio padrão</option><option value="alto">Alto padrão</option></select>
           <span id="painelAtualizado" class="crm-contagem"></span>
+          <span class="ct-busca" title="Ver tudo de um contrato: valores, datas, quem ganhou o quê, o que foi pago e o que falta"><input id="painelCtNumero" type="search" inputmode="numeric" placeholder="Nº do contrato" autocomplete="off" aria-label="Número do contrato" /><button id="painelCtBuscar" type="button" class="secondary-button">🔎 Contrato</button></span>
           <button id="painelMercadoBotao" type="button" class="secondary-button painel-mercado-botao" title="Faixas de valor, bairros e tipos que mais fecham e que os clientes mais procuram">📍 Mercado</button>
           <button id="painelExportar" type="button" class="secondary-button">Excel (CSV)</button>
           <button id="painelImprimir" type="button" class="primary-button">Imprimir / PDF</button>
@@ -294,10 +296,23 @@
           <article class="panel painel-bloco"><h3>Motivos de perda</h3><div id="painelPerdas"></div></article>
         </div>
         <article class="panel painel-bloco"><h3>Equipe</h3><div id="painelEquipe"></div></article>
-        <article id="painelCaptacaoBloco" class="panel painel-bloco" hidden>
-          <div class="painel-captacao-topo"><h3>Ranking de captação</h3><input id="painelCaptacaoBusca" type="search" placeholder="Buscar corretor" autocomplete="off" /></div>
-          <p class="muted-text">Imóveis aprovados no período, por quem captou. A Central informa ou troca o captador dentro do imóvel ("📸 Captado por").</p>
-          <div id="painelCaptacao"></div>
+        <article id="painelRankingBloco" class="panel painel-bloco" hidden>
+          <div class="painel-captacao-topo"><h3>🏆 Ranking da equipe</h3>
+            <div class="rk-abas" role="group" aria-label="Ranking">
+              <button type="button" data-rk-aba="total" aria-pressed="true">Total</button>
+              <button type="button" data-rk-aba="venda" aria-pressed="false">Venda</button>
+              <button type="button" data-rk-aba="aluguel" aria-pressed="false">Aluguel</button>
+              <button type="button" data-rk-aba="captacao" aria-pressed="false">Captação</button>
+            </div>
+            <select id="painelRankParte" aria-label="Quem entra no ranking"></select>
+          </div>
+          <p id="painelRankNota" class="muted-text"></p>
+          <div id="painelRanking"></div>
+          <div id="painelCaptacaoBloco" hidden>
+            <div class="painel-captacao-topo"><h4>Ranking de captação</h4><input id="painelCaptacaoBusca" type="search" placeholder="Buscar corretor" autocomplete="off" /></div>
+            <p class="muted-text">A Central informa ou troca o captador dentro do imóvel ("📸 Captado por").</p>
+            <div id="painelCaptacao"></div>
+          </div>
         </article>
         <article class="panel painel-bloco">
           <h3>Estoque de imóveis</h3>
@@ -446,6 +461,11 @@
           <table class="crm-tabela com-tabela"><thead><tr><th>Quem recebe</th><th>Negócio</th><th>Parte</th><th>Base</th><th>Comissão</th><th>Mês</th><th>Situação</th><th></th></tr></thead><tbody id="comissaoAluguelTableBody"></tbody></table>
           <div id="comissaoAluguelTableEmpty" class="empty-state" hidden>Nenhuma comissão nesta seleção.</div>
         </div>
+      </section>
+
+      <section id="page-gestor" class="page">
+        <p class="muted-text gs-intro">Comissão do gestor: faixas do mês, calculada a cada comissão que a imobiliária recebe. Toque na regra para ver como a conta é feita.</p>
+        <div id="gestorConteudo"></div>
       </section>
 
       <section id="page-financeiro" class="page">
@@ -1460,6 +1480,7 @@
         <label><span>Reajuste anual</span><select id="finCtIndice"></select></label>
         <label data-admin><span>Taxa de administração (%)</span><input id="finCtTaxa" inputmode="decimal" /></label>
         <label><span>Intermediação: % do 1º aluguel</span><input id="finCtInter" inputmode="decimal" /></label>
+        <label><span>Intermediação (R$)</span><input id="finCtInterRs" inputmode="decimal" autocomplete="off" /></label>
         <label data-admin><span>Multa por atraso (%)</span><input id="finCtMulta" inputmode="decimal" /></label>
         <label data-admin><span>Juros ao mês (%)</span><input id="finCtJuros" inputmode="decimal" /></label>
         <label data-admin><span>Repassar em até (dias após receber)</span><input id="finCtRepPrazo" type="number" min="0" max="60" /></label>
@@ -1602,6 +1623,10 @@
   <script src="fin-gestao.js"></script>
   <script src="permissoes.js"></script>
   <script src="periodo-fatias.js"></script>
+  <script src="bi-negocios.js"></script>
+  <script src="contrato-historico.js"></script>
+  <script src="fin-gestor.js"></script>
+  <script src="contrato-pdf.js"></script>
   <script src="painel.js"></script>
   <script src="integracoes.js"></script>
   <script src="portais-conectores.js"></script>

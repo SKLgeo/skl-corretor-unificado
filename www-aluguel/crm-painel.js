@@ -45,6 +45,10 @@
         $("painelExportar").addEventListener("click", exportarCsv);
         let esperaBusca = null;
         $("painelCaptacaoBusca").addEventListener("input", () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(render, 200); });
+        // 10/12/2026: ver tudo de um contrato pelo número (contrato-historico.js)
+        const buscarCt = () => { if (window.SKLContratoHist) window.SKLContratoHist.abrir($("painelCtNumero").value); };
+        $("painelCtBuscar").addEventListener("click", buscarCt);
+        $("painelCtNumero").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); buscarCt(); } });
     }
 
     async function carregarAtividades(desde) {
@@ -203,6 +207,7 @@
             ...listaEquipe.map(p => [ x.corretorDe(p.id), String(p.novos), String(p.atend), String(p.visitas), String(p.ganhos), p.ganhos + p.perdidos ? pct(p.ganhos, p.ganhos + p.perdidos) + "%" : "", String(p.valor), String(p.atrasadas) ]), []);
 
         renderCaptacao(x, ctx, noPeriodo, filtroCorretor, periodo);
+        if (window.SKLBi) window.SKLBi.renderRanking({ ctx, central: ctx.central(), desde, ate, rotulo: rotuloPeriodo(periodo), corretor: filtroCorretor, csv: linhas => ultimoCsv.push(...linhas) });
 
         // ---------- estoque
         const imoveis = ctx.imoveis().filter(i => (i.aprovacao || "aprovado") === "aprovado");
@@ -327,8 +332,8 @@
     // (captador_id, ou quem cadastrou). Data da captação = aprovação, senão cadastro.
     function renderCaptacao(x, ctx, noPeriodo, filtroCorretor, periodo) {
         const bloco = $("painelCaptacaoBloco");
-        bloco.hidden = !ctx.central();
-        if (bloco.hidden) return;
+        bloco.hidden = !ctx.central() || !(window.SKLBi && window.SKLBi.abaRanking() === "captacao");
+        if (!ctx.central()) return;
         const captador = i => i.captador_id || i.cadastrado_por || null;
         const aprovados = ctx.imoveis().filter(i => (i.aprovacao || "aprovado") === "aprovado");
         const semCaptador = aprovados.filter(i => !captador(i)).length;

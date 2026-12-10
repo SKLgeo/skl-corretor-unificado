@@ -167,7 +167,15 @@
         });
         $("finCtCorretor").addEventListener("change", desenharDivisaoCt);
         [ "finCvComValor", "finCvComPct", "finCvValor", "finCtValor", "finCtInter" ].forEach(id => $(id).addEventListener("input", desenharDivisaoCt));
-        [ "finCvValor", "finCvComPct" ].forEach(id => $(id).addEventListener("input", calcularComissaoVenda));
+        // 10/12/2026 (Cerrado): comissão da venda nos dois sentidos — digitou o %, calcula o R$; digitou o R$, calcula o %.
+        // Mudou o valor da venda: recalcula a partir do último campo que a pessoa digitou.
+        $("finCvComPct").addEventListener("input", () => { comUltimo = "pct"; calcularComissaoVenda(); });
+        $("finCvComValor").addEventListener("input", () => { comUltimo = "valor"; calcularComissaoVenda(); });
+        $("finCvValor").addEventListener("input", calcularComissaoVenda);
+        // locação: intermediação em % do 1º aluguel ou em R$
+        $("finCtInter").addEventListener("input", () => { interUltimo = "pct"; calcularIntermediacao(); });
+        $("finCtInterRs").addEventListener("input", () => { interUltimo = "valor"; calcularIntermediacao(); desenharDivisaoCt(); if (window.SKLComissaoContrato) window.SKLComissaoContrato.atualizar(); });
+        $("finCtValor").addEventListener("input", calcularIntermediacao);
         $("finCvConcluir").addEventListener("click", () => situacaoVenda("concluido"));
         $("finCvCancelar").addEventListener("click", () => situacaoVenda("cancelado"));
         $("finCvReabrir").addEventListener("click", () => situacaoVenda("em_andamento"));
@@ -543,6 +551,7 @@
         $("finCtIndice").innerHTML = Object.entries(INDICES).map(([ v, t ]) => `<option value="${v}"${v === (base.indice_reajuste || "IPCA") ? " selected" : ""}>${t}</option>`).join("");
         $("finCtTaxa").value = pct(base.taxa_adm_pct ?? 10);
         $("finCtInter").value = pct(base.taxa_intermediacao_pct ?? 100);
+        interUltimo = "pct";
         $("finCtMulta").value = pct(base.multa_atraso_pct ?? 2);
         $("finCtJuros").value = pct(base.juros_mes_pct ?? 1);
         $("finCtGarantia").innerHTML = Object.entries(GARANTIAS).map(([ v, t ]) => `<option value="${v}"${v === (base.garantia || "nenhuma") ? " selected" : ""}>${t}</option>`).join("");
@@ -557,12 +566,15 @@
         $("finCvSinal").value = base.sinal_valor != null ? pct(base.sinal_valor) : "";
         $("finCvComPct").value = base.comissao_pct != null ? pct(base.comissao_pct) : "";
         $("finCvComValor").value = base.comissao_valor != null ? pct(base.comissao_valor) : "";
+        comUltimo = base.comissao_valor != null && base.comissao_pct == null ? "valor" : "pct";
+        if (comUltimo === "valor" && base.valor_venda) calcularComissaoVenda();
         $("finCvEscritura").value = base.prazo_escritura || "";
         $("finCvForma").value = base.forma_pagamento || "";
         $("finPgForma").value = (base.pagamento && base.pagamento.forma) || base.forma_pagamento || "";
         parcelasPg = ((base.pagamento && base.pagamento.parcelas) || []).map(p => ({ vencimento: p.vencimento || "", valor: valorCampo(p.valor), status: p.status || "" }));
         $("finPgGerar").open = false; $("finPgValor").value = ""; $("finPgPrimeiro").value = "";
         $("finCtObs").value = base.observacoes || "";
+        calcularIntermediacao();
         definirTipo(tipo);
         mostrarOrigem();
         mostrarGarantia();
@@ -601,6 +613,7 @@
         const ctLoc = tipo === "locacao" ? c : null; // documentos, vistoria e rescisão são da locação
         if (window.SKLDocumentos) window.SKLDocumentos.aoAbrirContrato(ctLoc);
         if (window.SKLFinExtra) window.SKLFinExtra.aoAbrirContrato(ctLoc);
+        if (window.SKLContratoPdf) window.SKLContratoPdf.aoAbrirContrato(c ? { ...c, _tipo: tipo } : null);
         // compra e venda: bloco "Comissão" (recebimento da imobiliária e repasses). Depois de concluída a venda, a comissão
         // continua editável (ela costuma cair depois da assinatura); só o contrato cancelado trava.
         if (window.SKLComissaoContrato) {
@@ -610,6 +623,7 @@
                 soComissao: podeCom && !!c && !pode, parceiros,
                 participantes: () => [ ...($("finCtCorretor").value ? [ { tipo: "corretor", usuario_id: $("finCtCorretor").value } ] : []), ...participantesCt() ],
                 total: () => ctTipo === "venda" ? totalComissaoVenda() : totalComissaoLocacao(),
+                valorNegocio: () => ctTipo === "venda" ? (num($("finCvValor").value) || 0) : (num($("finCtValor").value) || 0),
                 dataContrato: () => ctTipo === "venda" ? $("finCvData").value : $("finCtInicio").value,
                 aoSalvar: async () => { await carregar(true); } });
         }
@@ -829,9 +843,20 @@
         const v = id => $(id).value.trim();
         return { descricao: v("finCtAvDesc"), tipo: v("finCtAvTipo"), endereco: v("finCtAvEnd"), bairro: v("finCtAvBairro"), cidade: v("finCtAvCidade"), matricula: v("finCtAvMatricula"), area: v("finCtAvArea") };
     }
+    let comUltimo = "pct", interUltimo = "pct";
+    const pct2 = v => pct(String(Math.round(v * 100) / 100));
     function calcularComissaoVenda() {
-        const v = num($("finCvValor").value), p = num($("finCvComPct").value);
-        if (v != null && p != null) $("finCvComValor").value = pct((Math.round(v * p) / 100).toFixed(2));
+        const v = num($("finCvValor").value), p = num($("finCvComPct").value), r = num($("finCvComValor").value);
+        if (comUltimo === "valor") {
+            if (v && r != null) $("finCvComPct").value = pct2(r / v * 100);
+            else if (r == null) $("finCvComPct").value = "";
+        } else if (v != null && p != null) $("finCvComValor").value = pct((Math.round(v * p) / 100).toFixed(2));
+        else if (p == null) $("finCvComValor").value = "";
+    }
+    function calcularIntermediacao() {
+        const al = num($("finCtValor").value), p = num($("finCtInter").value), r = num($("finCtInterRs").value);
+        if (interUltimo === "valor") { if (al && r != null) $("finCtInter").value = pct2(r / al * 100); }
+        else $("finCtInterRs").value = al != null && p != null ? pct((Math.round(al * p) / 100).toFixed(2)) : "";
     }
     function resumoCobrancasContrato(c) {
         const minhas = cobrancas.filter(b => b.contrato_id === c.id);
