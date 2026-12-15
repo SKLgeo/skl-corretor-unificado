@@ -53,6 +53,33 @@
         const com = Number(d.comissao_total || 0), parc = Math.min(Number(d.parceiro_valor || 0), com);
         return { ...d, com, parc, valor: Number(d.valor || 0), fracParc: com > 0 ? parc / com : 0, parceiros: agrupar(d.parceiros), casa: d.casa || [], chave: chaveDe(d) };
     }
+    // 15/12/2026: os negócios importados do histórico (planilha/Power BI) têm só o NOME do corretor, sem a conta. Para a mesma
+    // pessoa não aparecer em duas linhas ("Roberta Vilalba" e "Roberta Vilalba Reis"), o nome sem conta é ligado à conta cujo
+    // nome bate: igual, ou todas as palavras de um contidas no outro (sem acento, sem "de/da/dos"), só se houver UMA conta assim.
+    // Só agrupa na tela; nada é gravado.
+    const PALAVRAS_FORA = new Set([ "de", "da", "do", "das", "dos", "e" ]);
+    const palavras = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(x => x && !PALAVRAS_FORA.has(x));
+    function ligarNomes(lista) {
+        const contas = new Map();
+        lista.forEach(d => d.casa.forEach(c => { if (c.usuario_id && c.nome) contas.set(c.usuario_id, { id: c.usuario_id, nome: c.nome, p: palavras(c.nome) }); }));
+        const todas = [ ...contas.values() ], cacheNome = new Map();
+        const contem = (a, b) => a.length && a.every(x => b.includes(x));
+        const achar = nome => {
+            if (cacheNome.has(nome)) return cacheNome.get(nome);
+            const p = palavras(nome);
+            let c = todas.filter(u => u.p.join(" ") === p.join(" "));
+            if (!c.length) c = todas.filter(u => contem(p, u.p) || contem(u.p, p));
+            const r = c.length === 1 ? c[0] : null;
+            cacheNome.set(nome, r);
+            return r;
+        };
+        lista.forEach(d => d.casa.forEach(c => {
+            if (c.usuario_id || !c.nome) return;
+            const u = achar(c.nome);
+            if (u) { c.nome_original = c.nome; c.usuario_id = u.id; c.nome = u.nome; }
+        }));
+        return lista;
+    }
     // todos os negócios da carteira (o filtro de período é feito na tela); guarda 60 s
     function negocios(ctx, forcar) {
         if (!ctx || !ctx.sb) return Promise.resolve([]);
@@ -60,7 +87,7 @@
         if (forcar || !cache || cacheCarteira !== cart || Date.now() - cacheEm > 60000) {
             cacheCarteira = cart; cacheEm = Date.now();
             cache = ctx.sb.rpc("bi_negocios", { p_carteira: cart, p_ini: null, p_fim: null })
-                .then(r => { if (r.error) { cache = null; throw r.error; } return (r.data || []).map(normalizar); });
+                .then(r => { if (r.error) { cache = null; throw r.error; } return ligarNomes((r.data || []).map(normalizar)); });
         }
         return cache;
     }
