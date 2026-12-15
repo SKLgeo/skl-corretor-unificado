@@ -466,11 +466,22 @@
         if (periodo === "ano") return [ `${a}-01-01`, `${a}-12-31`, String(a) ];
         return [ "2000-01-01", "2100-12-31", "todo o período" ];
     }
+    // negócio ganho no CRM e contrato lançado à parte que parecem ser o mesmo negócio (contados duas vezes)
+    function duplicados(lista) {
+        if (!lista || !lista.length) return "";
+        const data = d => d ? d.split("-").reverse().join("/") : "—";
+        return `<article class="panel fg-duplicados"><h3>⚠️ Possíveis negócios contados duas vezes</h3>
+          <p class="muted-text">Estes negócios foram marcados como ganhos no CRM e também têm um contrato lançado à parte no Financeiro (mesmo imóvel ou mesmo valor, datas próximas), sem ligação entre os dois. Se forem o mesmo negócio, ele entra duas vezes no VGV, no VGC e no Painel. Confira com o corretor e avise a SKL para ligar o negócio ao contrato. Daqui para frente, crie o contrato pelo próprio negócio (botão "Criar contrato" no negócio fechado).</p>
+          <div class="table-panel"><table class="crm-tabela fin-tabela"><thead><tr><th>Negócio no CRM</th><th>Corretor</th><th>Fechado em</th><th>Valor</th><th>Contrato</th><th>Data</th><th>Valor</th></tr></thead><tbody>
+          ${lista.map(x => `<tr><td data-r="Negócio no CRM">${h(x.negocio)}</td><td data-r="Corretor">${h(x.negocio_corretor || "—")}</td><td data-r="Fechado em">${h(data(x.negocio_dia))}</td><td data-r="Valor do negócio">${h(dinheiro(x.negocio_valor))}</td>
+            <td data-r="Contrato">${x.contrato_tipo === "venda" ? "Compra e venda" : "Locação"} nº ${h(x.contrato_numero)}</td><td data-r="Data do contrato">${h(data(x.contrato_dia))}</td><td data-r="Valor do contrato">${h(dinheiro(x.contrato_valor))}</td></tr>`).join("")}
+          </tbody></table></div></article>`;
+    }
     async function renderResultado(box) {
         const [ ini, fim, rot ] = intervalo();
         box.innerHTML = `<div class="crm-toolbar"><select id="fgPeriodo">
               <option value="mes">Este mês</option><option value="mes_passado">Mês passado</option><option value="trimestre">Este trimestre</option><option value="ano">Este ano</option><option value="tudo">Todo o período</option>
-            </select><span class="crm-contagem">Negócios ganhos e baixas no período: ${h(rot)}</span></div><div id="fgResultado"><p class="muted-text">Calculando…</p></div>`;
+            </select><span class="crm-contagem">Negócios fechados (CRM e contratos) e baixas no período: ${h(rot)}</span></div><div id="fgResultado"><p class="muted-text">Calculando…</p></div>`;
         $("fgPeriodo").value = periodo;
         $("fgPeriodo").addEventListener("change", () => { periodo = $("fgPeriodo").value; renderResultado(box); });
         const { data: r, error } = await ctx.sb.rpc("fin_indicadores_imobiliaria", { p_carteira: ctx.carteiraId(), p_ini: ini, p_fim: fim });
@@ -479,13 +490,15 @@
         const maxPlano = Math.max(1, ...(r.por_plano || []).filter(p => p.natureza === "despesa").map(p => Number(p.total)));
         $("fgResultado").innerHTML = `
           <div class="crm-resumo fin-cards fg-cards">
-            ${card("VGV", r.vgv, `${r.negocios} negócio(s) · venda ${dinheiro(r.vgv_venda)} · locação ${dinheiro(r.vgv_locacao)}`)}
+            ${card("VGV", r.vgv, `${r.negocios} negócio(s)${r.negocios_contrato != null ? ` (${r.negocios_contrato} por contrato, ${r.negocios_crm} só no CRM)` : ""} · venda ${dinheiro(r.vgv_venda)} · locação ${dinheiro(r.vgv_locacao)}`)}
             ${card("VGC", r.vgc, "comissão total dos negócios")}
-            ${card("VLC", r.vlc, "fica para a imobiliária")}
+            ${card("VLC", r.vlc, r.parceiros_valor != null ? `fica para a imobiliária: VGC − parceiros ${dinheiro(r.parceiros_valor)} − corretores ${dinheiro(r.corretores_valor)}` : "fica para a imobiliária")}
             ${card("Comissões recebidas", r.recebido_periodo, "parcelas com baixa no período")}
             ${card("Despesas pagas", r.despesas_pagas, "no período")}
             ${card("Resultado de caixa", caixa, "recebido + receitas − despesas", caixa < 0)}
           </div>
+          ${duplicados(r.possiveis_duplicados)}
+          ${Number(r.sem_comissao_corretor) > 0 ? `<p class="muted-text fg-aviso-leve">ℹ️ ${h(r.sem_comissao_corretor)} negócio(s) do período ainda sem a comissão do corretor lançada: no VLC deles só sai a parte do parceiro.</p>` : ""}
           <div class="fg-resultado-grade">
             <article class="panel"><h3>A receber e a pagar</h3><ul class="fg-lista">
               <li><span>Comissões a receber (em aberto)</span><strong>${h(dinheiro(r.receber_aberto))}</strong></li>
@@ -502,7 +515,7 @@
                   <i><b style="width:${(Number(p.total) / maxPlano * 100).toFixed(1)}%"></b></i><strong>${h(dinheiro(p.total))}</strong></li>`).join("")}</ul>`
               : `<p class="muted-text">Nenhuma despesa paga no período.</p>`}</article>
           </div>
-          <p class="muted-text crm-dica">VGV = valor dos negócios ganhos. VGC = comissão total (a da divisão do negócio ou, sem divisão, 1º aluguel / valor × honorários). VLC = o que fica para a imobiliária depois de corretores e parceiros.</p>`;
+          <p class="muted-text crm-dica">VGV = valor dos negócios fechados no período, cada um uma vez: negócios ganhos no CRM e contratos lançados direto no Financeiro (os mesmos números do Painel e dos Indicadores). VGC = comissão total (a do contrato ou da divisão do negócio; sem nada lançado, 1º aluguel / valor × honorários). VLC = o que fica para a imobiliária depois de corretores e parceiros.</p>`;
     }
 
     // ------------------------------------------------------------------ no negócio ganho: parcelas a receber

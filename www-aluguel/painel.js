@@ -343,6 +343,7 @@
                 <div class="pg-per" role="group" aria-label="Período deste quadro">${[ [ "trimestre", `${d.tri}º trimestre` ], [ "ano", String(d.ano || new Date().getFullYear()) ], [ "tudo", "Tudo" ] ]
                     .map(([ v, r ]) => `<button type="button" data-corr-per="${v}" aria-pressed="${v === corrPer}">${h(r)}</button>`).join("")}</div>
                 <select id="pgCorrSel" aria-label="Corretor"><option value="">Todos os corretores (ranking)</option></select>
+                <select id="pgCorrVgv" aria-label="Como contar o VGV de cada um"></select>
               </div>
               <div class="pg-corpo"></div><div id="pgCorrLista" class="pg-corr-lista"></div></section>`,
             cartao("pgVxl", "pg-c-largo", "Negócios no tempo: venda × locação", botaoTabela("pgVxl"), true),
@@ -528,6 +529,7 @@
         sel.innerHTML = `<option value="">Todos (ranking)</option>` +
             pessoas.map(p => `<option value="${h(p.chave)}"${p.chave === corrSel ? " selected" : ""}>${p.tipo === "parceiro" ? "🤝 " : ""}${h(p.nome)}</option>`).join("");
         sel.onchange = () => { corrSel = sel.value; corretores(d); };
+        if (window.SKLBi && window.SKLBi.ligarSeletorVgv) window.SKLBi.ligarSeletorVgv($("pgCorrVgv"), () => corretores(d));
         const titulo = $("pgCorr").querySelector("h2");
         titulo.textContent = `VGC por ${parte === "parceiros" ? "parceiro" : "corretor"} — ${corrPer === "tudo" ? "todo o período" : corrPer === "ano" ? (d.ano || new Date().getFullYear()) : d.tri + "º trimestre" + (d.ano && d.ano !== new Date().getFullYear() ? " de " + d.ano : "")}${filtro === "venda" ? " · vendas" : filtro === "locacao" ? " · locações" : ""}`;
         let top = pessoas.filter(p => p.vgc > 0).slice(0, 10);
@@ -541,12 +543,12 @@
         });
         if (!pessoas.length) { lista.innerHTML = ""; return; }
         if (!escolhido) {
-            const totVgc = pessoas.reduce((s, p) => s + p.vgc, 0), totVgv = pessoas.reduce((s, p) => s + p.vgv, 0);
+            const totVgc = pessoas.reduce((s, p) => s + p.vgc, 0), totVgv = window.SKLBi && window.SKLBi.totalVgv ? window.SKLBi.totalVgv(pessoas, parte) : pessoas.reduce((s, p) => s + p.vgv, 0);
             lista.innerHTML = `<div class="pg-tabela pg-corr-tab"><table><thead><tr><th>#</th><th>Nome</th><th>Negócios</th><th>VGV</th><th>VGC</th>${comMeta ? "<th>Meta</th><th>% da meta*</th>" : ""}</tr></thead><tbody>
                 ${pessoas.map((p, i) => { const m = metaDe.get(p.chave), mp = m && m.meta_prop != null ? Number(m.meta_prop) : null;
                     return `<tr class="pg-corr-linha" data-corr="${h(p.chave)}" tabindex="0" title="Ver os negócios de ${h(p.nome)}"><td>${i + 1}º</td><td>${p.tipo === "parceiro" ? "🤝 " : ""}<b>${h(p.nome)}</b></td><td>${p.negocios.size}</td><td>${h(dinheiro(p.vgv))}</td><td><b>${h(dinheiro(p.vgc))}</b></td>${comMeta ? `<td>${mp != null ? h(dinheiro(mp)) : "—"}</td><td>${mp && m ? h(pctTxt(Number(m.vgc || 0) / mp * 100)) : "—"}</td>` : ""}</tr>`; }).join("")}
                 </tbody><tfoot><tr><td></td><td><b>Total</b></td><td>${new Set(pessoas.flatMap(p => [ ...p.negocios ])).size}</td><td>${h(dinheiro(totVgv))}</td><td><b>${h(dinheiro(totVgc))}</b></td>${comMeta ? "<td></td><td></td>" : ""}</tr></tfoot></table></div>
-              <p class="pg-nota">VGC = a parte da comissão de cada um; com parceiro de fora, a parte do parceiro sai antes de dividir entre os corretores da casa. VGV = valor do imóvel na mesma proporção.${comMeta ? " * A % da meta segue a regra das metas (Comissões → Metas)." : ""} Mostrando: ${h((window.SKLBi && window.SKLBi.ROT_PARTE[parte]) || "")}.</p>`;
+              <p class="pg-nota">VGC = a parte da comissão de cada um; com parceiro de fora, a parte do parceiro sai antes de dividir entre os corretores da casa. ${h(window.SKLBi && window.SKLBi.notaVgv ? window.SKLBi.notaVgv() : "VGV = valor do imóvel na mesma proporção.")}${comMeta ? " * A % da meta segue a regra das metas (Comissões → Metas)." : ""} Mostrando: ${h((window.SKLBi && window.SKLBi.ROT_PARTE[parte]) || "")}.</p>`;
             lista.querySelectorAll("[data-corr]").forEach(tr => {
                 const ir = () => { corrSel = tr.dataset.corr; corretores(d); };
                 tr.addEventListener("click", ir);

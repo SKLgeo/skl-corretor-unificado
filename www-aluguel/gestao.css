@@ -296,8 +296,8 @@ html.pg-aberto,html.pg-aberto body{overflow:hidden}
 /* 26/11/2026: VGC por corretor com os negócios de cada um (escolher na lista ou tocar na barra) */
 .pg-corr-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-2px 0 8px}
 .pg-corr-barra .pg-per{margin:0}
-#pgCorrSel{border:1px solid #cfe2e6;border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;background:#fff;color:#18323a;width:auto;min-width:240px;max-width:100%}
-@media (max-width:780px){#pgCorrSel{width:100%;min-width:0}}
+#pgCorrSel,#pgCorrVgv{border:1px solid #cfe2e6;border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;background:#fff;color:#18323a;width:auto;min-width:240px;max-width:100%}
+@media (max-width:780px){#pgCorrSel,#pgCorrVgv{width:100%;min-width:0}}
 .pg-corr-lista{margin-top:10px}
 .pg-corr-lista:empty{display:none}
 .pg-corr-tab{max-height:380px}

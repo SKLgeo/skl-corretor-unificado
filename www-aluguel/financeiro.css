@@ -273,7 +273,7 @@ body.sem-contrato_garantia_itens #finCtLocacaoCampos [data-garantia-itens]{displ
 .rk-abas{display:flex;gap:6px;flex-wrap:wrap}
 .rk-abas button,.gs-chips button{border:1px solid #cfe2e6;background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;color:#21343b}
 .rk-abas button[aria-pressed="true"],.gs-chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-#painelRankParte{border:1px solid #cfe2e6;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;background:#fff}
+#painelRankParte,#painelRankVgv{border:1px solid #cfe2e6;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;background:#fff}
 #painelRankingBloco .painel-captacao-topo{flex-wrap:wrap;gap:10px}
 #painelCaptacaoBloco{margin-top:10px}
 #painelCaptacaoBloco h4{margin:0;color:var(--navy)}
@@ -365,3 +365,7 @@ dialog.ct-pdf-dialog{width:min(720px,calc(100% - 20px))}
 @media screen and (max-width:780px){.ct-ass-grade{grid-template-columns:1fr}}
 .ct-pdf-checks label,.gs-checks label{display:flex!important;grid-template-columns:none;gap:8px;align-items:center;justify-content:flex-start;text-align:left;font-weight:600}
 .ct-pdf-checks input[type=checkbox],.gs-checks input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;padding:0}
+/* 15/12/2026: Resultado — possíveis negócios contados duas vezes (negócio do CRM + contrato à parte) */
+.fg-duplicados{border-left:4px solid #e0a000;margin:12px 0}
+.fg-duplicados h3{margin:0 0 6px}
+.fg-aviso-leve{margin:4px 0 10px}

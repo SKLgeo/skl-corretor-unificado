@@ -12,6 +12,31 @@
     const PARTES = [ [ "ambos", "🏠🤝 Casa e parceiros" ], [ "casa", "🏠 Só corretores da casa" ], [ "parceiros", "🤝 Só parceiros" ] ];
     const ROT_PARTE = { ambos: "casa e parceiros", casa: "só corretores da casa", parceiros: "só parceiros" };
     let cache = null, cacheCarteira = null, cacheEm = 0;
+    // 15/12/2026 (Cerrado, conferência com o B.I.): VGV de cada corretor = valor INTEIRO do imóvel em cada negócio de que
+    // participou (como no Power BI deles) ou proporcional à parte da comissão. Escolha guardada no aparelho; padrão inteiro.
+    // O total da tabela conta cada negócio uma vez só (no B.I. o total somava o imóvel uma vez por corretor).
+    const CHAVE_VGV = "sklu_alug_vgv_corretor";
+    const MODOS_VGV = [ [ "integral", "VGV: valor inteiro do imóvel (como no B.I.)" ], [ "proporcional", "VGV: proporcional à parte de cada um" ] ];
+    function modoVgv() { try { return localStorage.getItem(CHAVE_VGV) === "proporcional" ? "proporcional" : "integral"; } catch (e) { return "integral"; } }
+    function definirModoVgv(v) { try { localStorage.setItem(CHAVE_VGV, v === "proporcional" ? "proporcional" : "integral"); } catch (e) { /* sem armazenamento */ } }
+    // liga um <select> à escolha do modo; aoMudar redesenha a tela
+    function ligarSeletorVgv(sel, aoMudar) {
+        if (!sel) return;
+        sel.innerHTML = MODOS_VGV.map(([ v, t ]) => `<option value="${v}">${t}</option>`).join("");
+        sel.value = modoVgv();
+        sel.onchange = () => { definirModoVgv(sel.value); if (aoMudar) aoMudar(); };
+    }
+    const notaVgv = () => modoVgv() === "integral"
+        ? "VGV = valor inteiro do imóvel em cada negócio de que a pessoa participou (como no B.I.); o total conta cada negócio uma vez só."
+        : "VGV = valor do imóvel na mesma proporção da comissão de cada um.";
+    // VGV total das pessoas mostradas: cada negócio uma vez só
+    function totalVgv(ps, parte) {
+        if (ps.length === 1) return ps[0].vgv;
+        const vistos = new Map();
+        ps.forEach(p => p.itens.forEach(it => vistos.set(it.d.chave, it.d)));
+        const integral = modoVgv() === "integral";
+        return [ ...vistos.values() ].reduce((s, d) => s + d.valor * (integral ? 1 : fator(d, parte)), 0);
+    }
 
     const chaveDe = d => d.origem === "negocio" ? d.ref_id : (d.origem === "contrato_venda" ? "cv-" : "cl-") + d.ref_id;
     function agrupar(lista) {
@@ -45,8 +70,8 @@
         return parte === "casa" ? 1 - d.fracParc : parte === "parceiros" ? d.fracParc : 1;
     }
     // pessoas (corretores da casa e/ou parceiros) com a parte de cada um, do maior VGC para o menor
-    function pessoas(lista, parte) {
-        const m = new Map();
+    function pessoas(lista, parte, modo) {
+        const m = new Map(), integral = (modo || modoVgv()) === "integral";
         const somar = (chave, nome, tipo, d, vgc, vgv) => {
             const p = m.get(chave) || { chave, nome, tipo, vgc: 0, vgv: 0, negocios: new Set(), itens: [] };
             p.vgc += vgc; p.vgv += vgv; p.negocios.add(d.chave); p.itens.push({ d, vgc, vgv });
@@ -55,12 +80,12 @@
         lista.forEach(d => {
             if (parte !== "parceiros") d.casa.forEach(c => {
                 const vgc = Number(c.vgc || 0);
-                const vgv = d.com > 0 ? d.valor * vgc / d.com : (d.casa.length ? d.valor * (1 - d.fracParc) / d.casa.length : 0);
+                const vgv = integral ? d.valor : d.com > 0 ? d.valor * vgc / d.com : (d.casa.length ? d.valor * (1 - d.fracParc) / d.casa.length : 0);
                 somar(c.usuario_id || "n:" + String(c.nome || "").toLowerCase(), c.nome || "Sem nome", "casa", d, vgc, vgv);
             });
             if (parte !== "casa") d.parceiros.forEach(p => {
                 const vgc = Math.min(p.valor, d.com || p.valor);
-                somar("p:" + p.nome.toLowerCase(), p.nome, "parceiro", d, vgc, d.com > 0 ? d.valor * vgc / d.com : 0);
+                somar("p:" + p.nome.toLowerCase(), p.nome, "parceiro", d, vgc, integral ? d.valor : d.com > 0 ? d.valor * vgc / d.com : 0);
             });
         });
         return [ ...m.values() ].sort((a, b) => b.vgc - a.vgc || a.nome.localeCompare(b.nome, "pt-BR"));
@@ -81,6 +106,7 @@
         const sel = $("painelRankParte");
         sel.innerHTML = PARTES.map(([ v, t ]) => `<option value="${v}">${t}</option>`).join("");
         sel.addEventListener("change", () => { parteRank = sel.value; desenharRanking(); });
+        ligarSeletorVgv($("painelRankVgv"), desenharRanking);
     }
     // chamado pelo crm-painel.js a cada redesenho dos Indicadores
     async function renderRanking(op) {
@@ -102,11 +128,12 @@
         const captacao = aba === "captacao";
         $("painelRanking").hidden = captacao;
         $("painelRankParte").hidden = captacao;
+        if ($("painelRankVgv")) $("painelRankVgv").hidden = captacao;
         const cap = $("painelCaptacaoBloco");
         if (cap) cap.hidden = !captacao;
         $("painelRankNota").textContent = captacao
             ? "Imóveis aprovados no período, por quem captou."
-            : `Negócios fechados no período (${op.rotulo}), ${ROT_PARTE[parteRank]}. VGC = a parte da comissão de cada um; VGV = o valor do imóvel na mesma proporção. Negócio com parceiro: a parte do parceiro sai da comissão antes de dividir entre os corretores da casa.`;
+            : `Negócios fechados no período (${op.rotulo}), ${ROT_PARTE[parteRank]}. VGC = a parte da comissão de cada um. ${notaVgv()} Negócio com parceiro: a parte do parceiro sai da comissão antes de dividir entre os corretores da casa.`;
         if (captacao || !op.lista) return;
         const desde = op.desde.getTime(), ate = op.ate.getTime();
         const fin = aba === "venda" ? "venda" : aba === "aluguel" ? "locacao" : null;
@@ -116,7 +143,7 @@
         });
         let ps = pessoas(lista, parteRank);
         if (op.corretor) ps = ps.filter(p => p.chave === op.corretor);
-        const totVgc = ps.reduce((s, p) => s + p.vgc, 0), totVgv = ps.reduce((s, p) => s + p.vgv, 0);
+        const totVgc = ps.reduce((s, p) => s + p.vgc, 0), totVgv = totalVgv(ps, parteRank);
         const med = n => n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : n + "º";
         $("painelRanking").innerHTML = ps.length ? `<div class="painel-tabela"><table class="rk-tabela"><thead><tr><th>Posição</th><th>Pessoa</th><th>Negócios</th><th>VGV</th><th>VGC</th><th>% do VGC</th></tr></thead><tbody>
             ${ps.map((p, i) => `<tr><td><span class="painel-captacao-pos">${med(i + 1)}</span></td><td>${p.tipo === "parceiro" ? "🤝 " : ""}<b>${h(p.nome)}</b>${p.tipo === "parceiro" ? ` <small class="muted-text">parceiro</small>` : ""}</td>
@@ -127,5 +154,5 @@
             ...ps.map((p, i) => [ `${i + 1}º`, p.nome, p.tipo === "parceiro" ? "Parceiro" : "Corretor da casa", String(p.negocios.size), p.vgv.toFixed(2).replace(".", ","), p.vgc.toFixed(2).replace(".", ",") ]), [] ]);
     }
 
-    window.SKLBi = { negocios, fator, pessoas, chaveDe, PARTES, ROT_PARTE, renderRanking, abaRanking: abaAtual, limpar: () => { cache = null; } };
+    window.SKLBi = { negocios, fator, pessoas, chaveDe, modoVgv, ligarSeletorVgv, notaVgv, totalVgv, PARTES, ROT_PARTE, renderRanking, abaRanking: abaAtual, limpar: () => { cache = null; } };
 })();
