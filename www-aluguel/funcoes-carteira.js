@@ -21,6 +21,8 @@
           texto: "Quando a Central aprova um imóvel disponível, o corretor recebe um aviso (no sino e no celular) se o imóvel combina com o que algum cliente dele está procurando: bairro, tipo, valor, quartos e vagas." },
         { chave: "resumo_semanal", nome: "Resumo da semana por e-mail (gestor)",
           texto: "Toda segunda-feira às 7h, o gestor recebe por e-mail os números da semana, os negócios parados ou sem próxima ação e como está cada pessoa da equipe. Quem recebe e a prévia ficam no quadro \"Resumo da semana por e-mail\"." },
+        { chave: "fechamento_central", nome: "Fechamento do corretor só conta depois que a Central lança",
+          texto: "Ligado: quando o corretor marca um negócio como fechado, ele não entra no Painel, nas metas nem no Resultado; quem cuida do financeiro recebe um aviso e lança (cria o contrato, liga a um contrato já lançado ou lança sem contrato). Assim nada conta duas vezes. Desligado: o fechamento do corretor já conta na hora." },
         { chave: "financeiro_gestor", nome: "Financeiro Gestor (comissão do gestor)",
           texto: "Item \"Financeiro Gestor\" no menu, abaixo do Financeiro: regra de comissão do gestor por faixas do mês, calculada a cada comissão que a imobiliária recebe, com o controle do que já foi pago. O próprio gestor vê só o dele." },
         { chave: "campanhas", nome: "Campanhas para a equipe",

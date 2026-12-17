@@ -95,7 +95,7 @@
             sb.rpc("gestor_painel", { p_carteira: ctx.carteiraId() }).then(r => r.data || null, () => null)
         ]);
         const rec = rRec.data || [], rep = rRep.data || [], ev = rEv.data || [];
-        const deal = (bi || []).find(x => c.negociacao_id ? (x.origem === "negocio" && x.ref_id === c.negociacao_id) : (x.ref_id === c.id && x.origem === (venda ? "contrato_venda" : "contrato_locacao")));
+        const deal = (bi || []).find(x => c.negociacao_id && !(window.SKLFechamentos && window.SKLFechamentos.contratoConta(c)) ? (x.origem === "negocio" && x.ref_id === c.negociacao_id) : (x.ref_id === c.id && x.origem === (venda ? "contrato_venda" : "contrato_locacao")));
         const ges1 = ges && ges.linhas ? ges.linhas.filter(l => (c.negociacao_id ? l.origem === "negocio" && l.ref_id === c.negociacao_id : l.ref_id === c.id)) : [];
         const nomesGestor = new Map(((ges && ges.regras) || []).map(r => [ r.usuario_id, r.nome ]));
         const valor = venda ? c.valor_venda : c.valor_aluguel;

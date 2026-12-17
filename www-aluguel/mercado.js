@@ -56,6 +56,7 @@
         if (fonte === "fechados") {
             [ ...x.negs.values() ].forEach(n => {
                 if (n.situacao !== "ganha" || !dentro(n.fechado_em) || !doCorretor(n.corretor_id)) return;
+                if (window.SKLFechamentos && !window.SKLFechamentos.conta(n)) return;
                 const f = finDe(n);
                 if (f !== "venda" && f !== "locacao") return;
                 const im = imoveis.get(n.construcao_id);
@@ -66,12 +67,12 @@
             if (F && F.contratos && (!ctx.pode || ctx.pode("ver_financeiro"))) {
                 const avulso = a => a ? { bairro: ehRural(a.tipo) ? "" : (a.bairro || ""), cidade: a.cidade || "", tipo: a.tipo || "", rural: ehRural(a.tipo) } : null;
                 (F.contratos() || []).forEach(c => {
-                    if (c.negociacao_id || c.status === "cancelado" || !dentro(c.inicio) || !doCorretor(c.corretor_id)) return;
+                    if ((window.SKLFechamentos ? !window.SKLFechamentos.contratoConta(c) : c.negociacao_id) || c.status === "cancelado" || !dentro(c.inicio) || !doCorretor(c.corretor_id)) return;
                     const im = imoveis.get(c.construcao_id);
                     lista.push({ fin: "locacao", dia: String(c.inicio).slice(0, 10), valor: Number(c.valor_aluguel) || null, local: im ? doImovel(im) : avulso(c.imovel_avulso), contrato: true });
                 });
                 (F.vendas ? F.vendas() : []).forEach(c => {
-                    if (c.negociacao_id || c.status === "cancelado" || !dentro(c.data_contrato) || !doCorretor(c.corretor_id)) return;
+                    if ((window.SKLFechamentos ? !window.SKLFechamentos.contratoConta(c) : c.negociacao_id) || c.status === "cancelado" || !dentro(c.data_contrato) || !doCorretor(c.corretor_id)) return;
                     const im = imoveis.get(c.construcao_id);
                     lista.push({ fin: "venda", dia: String(c.data_contrato).slice(0, 10), valor: Number(c.valor_venda) || null, local: im ? doImovel(im) : avulso(c.imovel_avulso), contrato: true });
                 });

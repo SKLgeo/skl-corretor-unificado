@@ -242,7 +242,7 @@
         if (!I) return [];
         const regra = window.SKLComissoes && (window.SKLComissoes.regras() || []).find(r => r.padrao);
         const hon = regra && regra.honorarios_venda_pct != null ? Number(regra.honorarios_venda_pct) : 6;
-        const lista = [ ...I.negs.values() ].filter(n => n.situacao === "ganha" && n.fechado_em).map(n => {
+        const lista = [ ...I.negs.values() ].filter(n => n.situacao === "ganha" && n.fechado_em && (!window.SKLFechamentos || window.SKLFechamentos.conta(n))).map(n => {
             const f = I.funil(n.funil_id), fin = f && f.finalidade;
             const vgc = n.comissao_total != null ? Number(n.comissao_total) : fin === "venda" ? Number(n.valor || 0) * hon / 100 : Number(n.valor || 0);
             return { id: n.id, fin, dia: isoLocal(n.fechado_em), valor: Number(n.valor || 0), vgc, neg: n };
@@ -260,14 +260,14 @@
         const num = v => v == null || v === "" ? null : Number(v);
         const out = [];
         (F.vendas ? F.vendas() : []).forEach(c => {
-            if (c.negociacao_id || c.status === "cancelado" || !c.data_contrato) return;
+            if ((window.SKLFechamentos ? !window.SKLFechamentos.contratoConta(c) : c.negociacao_id) || c.status === "cancelado" || !c.data_contrato) return;
             const valor = num(c.valor_venda) || 0;
             const vgc = num(c.comissao_valor) != null ? num(c.comissao_valor) : num(c.comissao_pct) != null ? valor * num(c.comissao_pct) / 100 : valor * hon / 100;
             out.push({ id: "cv-" + c.id, fin: "venda", dia: String(c.data_contrato).slice(0, 10), valor, vgc, contrato: true,
                 neg: { construcao_id: c.construcao_id, valor, funil_id: (funilDe("venda") || {}).id, corretor_id: c.corretor_id } });
         });
         (F.contratos() || []).forEach(c => {
-            if (c.negociacao_id || c.status === "cancelado" || !c.inicio) return;
+            if ((window.SKLFechamentos ? !window.SKLFechamentos.contratoConta(c) : c.negociacao_id) || c.status === "cancelado" || !c.inicio) return;
             const valor = num(c.valor_aluguel) || 0;
             const vgc = valor * (num(c.taxa_intermediacao_pct) != null ? num(c.taxa_intermediacao_pct) : 100) / 100;
             out.push({ id: "cl-" + c.id, fin: "locacao", dia: String(c.inicio).slice(0, 10), valor, vgc, contrato: true,

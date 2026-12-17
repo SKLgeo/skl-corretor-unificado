@@ -273,11 +273,11 @@
             ${card("Contratos ativos", null, `${dinheiro(r.carteira_mensal || 0)} por mês`, false, r.contratos_ativos || 0)}
           </div>
           <div class="fin-avisos">
+            ${semContrato.length && podeGerir() ? aviso("🤝 Fechamentos aguardando lançamento", semContrato.length, semContrato.slice(0, 12).map(n => `<li><button type="button" class="text-button" data-fin-neg="${h(n.id)}">${h(window.SKLFechamentos ? window.SKLFechamentos.titulo(n) : (n.titulo || nomeCli(n.cliente_id)))}</button><small>${h(dinheiro(n.valor))} · ${h(window.SKLFechamentos ? window.SKLFechamentos.nomeCorretor(n.corretor_id) : "")} · ${h(dataBr(n.fechado_em))} · toque para lançar</small></li>`).join(""), "") : ""}
             ${aviso("Em atraso", atr.length, atr.slice(0, 8).map(b => linhaAtraso(b)).join(""), "Nenhum aluguel em atraso.", "cobrancas:atrasadas")}
             ${aviso("Reajustes nos próximos 30 dias", reaj.length, reaj.map(c => `<li><button type="button" class="text-button" data-fin-ct="${h(c.id)}">Nº ${h(c.numero)} · ${h(nomeCli(c.inquilino_id, c.inquilino_nome))}</button><small>${h(INDICES[c.indice_reajuste])} · ${h(dataBr(c.proximo_reajuste))}</small></li>`).join(""), "Nenhum reajuste chegando.", "contratos:reajuste")}
             ${aviso("Contratos terminando em 60 dias", venc.length, venc.map(c => `<li><button type="button" class="text-button" data-fin-ct="${h(c.id)}">Nº ${h(c.numero)} · ${h(nomeCli(c.inquilino_id, c.inquilino_nome))}</button><small>termina em ${h(dataBr(c.fim))}</small></li>`).join(""), "Nenhum contrato terminando.", "contratos:vencendo")}
             ${(() => { const pa = parcelasAtencao(); return pa.length ? aviso("Parcelas de contratos", pa.length, pa.slice(0, 8).map(x => `<li><button type="button" class="text-button" ${x.tipo === "venda" ? "data-fin-cv" : "data-fin-ct"}="${h(x.c.id)}">Nº ${h(x.c.numero)} · ${h(x.tipo === "venda" ? nomeCli(x.c.comprador_id, x.c.comprador_nome) : nomeCli(x.c.inquilino_id, x.c.inquilino_nome))}</button><small${x.vencida ? ' class="fin-vencida"' : ""}>${x.n}ª parcela${x.p.valor != null ? " · " + h(dinheiro(x.p.valor)) : ""} · ${x.vencida ? "venceu" : "vence"} ${h(dataBr(x.p.vencimento))}${x.p.status ? " · " + h(x.p.status) : ""}</small></li>`).join(""), "") : ""; })()}
-            ${semContrato.length && podeGerir() ? aviso("Negócios fechados sem contrato", semContrato.length, semContrato.slice(0, 8).map(n => `<li><button type="button" class="text-button" data-fin-neg="${h(n.id)}">${h(n.titulo || nomeCli(n.cliente_id))}</button><small>${h(dinheiro(n.valor))} · criar contrato</small></li>`).join(""), "") : ""}
             ${window.SKLFinExtra ? window.SKLFinExtra.avisosResumo(aviso) : ""}
           </div>
           ${contratos.length ? "" : `<div class="empty-state">Nenhum contrato ainda. ${podeGerir() ? `Toque em "+ Novo contrato" ou, numa negociação fechada, em "Criar contrato".` : ""}</div>`}`;
@@ -301,12 +301,13 @@
         if (!crm) return [];
         const negs = crm.negs instanceof Map ? [ ...crm.negs.values() ] : [];
         const comContrato = new Set([ ...contratos, ...vendas.filter(v => v.status !== "cancelado") ].map(c => c.negociacao_id).filter(Boolean));
-        return negs.filter(n => n.situacao === "ganha" && !comContrato.has(n.id) && [ "locacao", "venda" ].includes((crm.funil(n.funil_id) || {}).finalidade));
+        return negs.filter(n => n.situacao === "ganha" && !comContrato.has(n.id) && [ "locacao", "venda" ].includes((crm.funil(n.funil_id) || {}).finalidade)
+            && (!window.SKLFechamentos || window.SKLFechamentos.pendente(n)));
     }
     function ligarLinks(box) {
         box.querySelectorAll("[data-fin-ct]").forEach(b => b.addEventListener("click", () => abrirContrato(contrato(b.dataset.finCt))));
         box.querySelectorAll("[data-fin-cv]").forEach(b => b.addEventListener("click", () => abrirContrato(venda(b.dataset.finCv))));
-        box.querySelectorAll("[data-fin-neg]").forEach(b => b.addEventListener("click", () => criarDaNegociacao(b.dataset.finNeg)));
+        box.querySelectorAll("[data-fin-neg]").forEach(b => b.addEventListener("click", () => window.SKLFechamentos ? window.SKLFechamentos.abrir(b.dataset.finNeg) : criarDaNegociacao(b.dataset.finNeg)));
         box.querySelectorAll("[data-fin-pagar]").forEach(b => b.addEventListener("click", () => abrirPagamento(cobrancas.find(x => x.id === b.dataset.finPagar))));
         box.querySelectorAll("[data-fin-ir]").forEach(b => b.addEventListener("click", () => {
             const [ a, f ] = b.dataset.finIr.split(":");
@@ -522,6 +523,7 @@
         const pode = podeGerir() && (!c || (tipo === "venda" ? c.status === "em_andamento" : c.status === "ativo"));
         $("finContratoTitulo").textContent = c ? `Contrato de ${tipo === "venda" ? "compra e venda" : "locação"} nº ${c.numero}` : "Novo contrato";
         $("finCtTipoBox").hidden = !!c || !!base.negociacao_id;
+        if (window.SKLFechamentos) window.SKLFechamentos.noNovoContrato(!c && !base.negociacao_id);
         const avulso = !base.construcao_id && !!base.imovel_avulso;
         document.querySelectorAll("input[name=finCtOrigem]").forEach(r => { r.checked = r.value === (avulso ? "avulso" : "cadastrado"); });
         const a = base.imovel_avulso || {};
@@ -1135,7 +1137,7 @@
         box.hidden = false;
         if (fin === "venda") {
             const v = vendas.find(x => x.negociacao_id === n.id && x.status !== "cancelado") || vendas.find(x => x.negociacao_id === n.id);
-            box.innerHTML = `<span class="eyebrow">CONTRATO DE COMPRA E VENDA</span>` + (v
+            box.innerHTML = `<span class="eyebrow">CONTRATO DE COMPRA E VENDA</span>` + (window.SKLFechamentos ? window.SKLFechamentos.faixaNegocio(n) : "") + (v
                 ? `<div class="crm-visita crm-visita-realizada"><span class="crm-visita-quando">Nº ${h(v.numero)}</span><span class="crm-visita-info"><strong>${h(dinheiro(v.valor_venda))} · ${h({ em_andamento: "em andamento", concluido: "concluído", cancelado: "cancelado" }[v.status])}</strong><small>contrato de ${h(dataBr(v.data_contrato))}${v.prazo_escritura ? ` · escritura até ${h(dataBr(v.prazo_escritura))}` : ""}</small></span></div>
                    <button type="button" class="secondary-button" data-fin-abrir>Abrir no Financeiro</button>`
                 : podeGerir() ? `<p class="muted-text">Venda fechada. Registre o contrato de compra e venda (valor, sinal, forma de pagamento, prazo da escritura).</p>
@@ -1143,10 +1145,11 @@
                   : `<p class="muted-text">Ainda sem contrato no Financeiro.</p>`);
             const a = box.querySelector("[data-fin-abrir]"); if (a) a.addEventListener("click", () => abrirContrato(v));
             const b = box.querySelector("[data-fin-criar]"); if (b) b.addEventListener("click", () => criarDaNegociacao(n.id));
+            if (window.SKLFechamentos) window.SKLFechamentos.ligarFaixa(box, n);
             return;
         }
         const c = contratos.find(x => x.negociacao_id === n.id && x.status === "ativo") || contratos.find(x => x.negociacao_id === n.id);
-        box.innerHTML = `<span class="eyebrow">CONTRATO DE LOCAÇÃO</span>` + (c
+        box.innerHTML = `<span class="eyebrow">CONTRATO DE LOCAÇÃO</span>` + (window.SKLFechamentos ? window.SKLFechamentos.faixaNegocio(n) : "") + (c
             ? `<div class="crm-visita crm-visita-realizada"><span class="crm-visita-quando">Nº ${h(c.numero)}</span><span class="crm-visita-info"><strong>${h(dinheiro(c.valor_aluguel))}/mês · ${c.status === "ativo" ? "ativo" : "encerrado"}</strong><small>${h(dataBr(c.inicio))} a ${h(dataBr(c.fim))} · vence dia ${h(c.dia_vencimento)}</small></span></div>
                <button type="button" class="secondary-button" data-fin-abrir>Abrir no Financeiro</button>`
             : podeGerir() ? `<p class="muted-text">Locação fechada. Crie o contrato para gerar as cobranças mensais e os repasses ao proprietário.</p>
@@ -1154,6 +1157,7 @@
               : `<p class="muted-text">Ainda sem contrato no Financeiro.</p>`);
         const a = box.querySelector("[data-fin-abrir]"); if (a) a.addEventListener("click", () => abrirContrato(c));
         const b = box.querySelector("[data-fin-criar]"); if (b) b.addEventListener("click", () => criarDaNegociacao(n.id));
+            if (window.SKLFechamentos) window.SKLFechamentos.ligarFaixa(box, n);
     }
     function renderNegocioAberto() { if (negAberta && negBox && !negBox.hidden) desenharNaNegociacao(negAberta, negBox); }
     function criarDaNegociacao(id) {
@@ -1270,7 +1274,7 @@
         else window.print();
     }
 
-    window.SKLFinanceiro = { iniciar, sair, carregar, aoMostrar, desenharNaNegociacao, atrasadas: () => atrasadas().length,
+    window.SKLFinanceiro = { iniciar, sair, carregar, aoMostrar, desenharNaNegociacao, criarDaNegociacao, ctx: () => ctx, atrasadas: () => atrasadas().length,
         imprimir: (html, op) => abrirImpressao(html, op), contratos: () => contratos, vendas: () => vendas, cobrancas: () => cobrancas, repasses: () => repasses, cliente, contratoAberto: () => contrato(contratoAberto),
         clientes: () => [ ...clientes.values() ], mostrarAba, renderizar: () => render(), recarregar: () => carregar(true),
         abrirContratoId: id => abrirContrato(contrato(id)), abrirVendaId: id => { const v = venda(id); if (v) abrirContrato(v); }, abrirPagamentoId: id => abrirPagamento(cobrancas.find(x => x.id === id)) };

@@ -1701,7 +1701,7 @@
         const m = motivos.find(x => x.id === n.motivo_perda_id);
         box.className = "aprovacao-banner " + (n.situacao === "ganha" ? "crm-ganha" : "recusado");
         box.textContent = n.situacao === "ganha"
-            ? `Negócio fechado em ${dataCurta(n.fechado_em)}.`
+            ? `Negócio fechado em ${dataCurta(n.fechado_em)}.` + (window.SKLFechamentos ? window.SKLFechamentos.textoSituacao(n) : "")
             : `Perdida em ${dataCurta(n.fechado_em)} — ${m ? m.nome : "sem motivo"}${n.motivo_perda_texto ? ": " + n.motivo_perda_texto : ""}.`;
         box.hidden = false;
     }

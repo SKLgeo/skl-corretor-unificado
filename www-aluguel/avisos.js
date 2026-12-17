@@ -183,6 +183,7 @@
         if (n.tipo === "campanha" && window.SKLLinks) return window.SKLLinks.irCampanhas();
         if (d.construcao_id && ctx.abrirImovel) return ctx.abrirImovel(d.construcao_id);
         if (n.tipo === "procura") return mostrarProcurados();
+        if (n.tipo === "fechamento" && d.negociacao_id && window.SKLFechamentos) return window.SKLFechamentos.abrir(d.negociacao_id);
         if (d.negociacao_id && window.SKLCRM) return window.SKLCRM.abrirNegociacao(d.negociacao_id);
         if (d.cliente_id && window.SKLCRM) return window.SKLCRM.abrirCliente(d.cliente_id);
     }
