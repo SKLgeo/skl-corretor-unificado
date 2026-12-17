@@ -1,0 +1,128 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @media screen{ body{padding:16px 0 28px;background:#fff} .folha{padding:0 16px} }
+  @media screen and (max-width:720px){
+    body{font-size:15px} .cab{grid-template-columns:1fr} .cab img{max-height:96px}
+    .meta{border-left:0;border-top:1px solid var(--linha)} .ficha{grid-template-columns:1fr} .ficha dt{border-bottom:0}
+    .duas{grid-template-columns:1fr} .figura img,.duas .figura img{max-height:none} h1{font-size:20px}
+  }
+</style><meta charset="utf-8"><title>POP-GI-52 · Lançar no Financeiro o fechamento que o corretor marcou (sem contar duas vezes)</title><style>
+  :root{--navy:#0a2a66;--azul:#1e8fd6;--ouro:#c9962c;--texto:#1d2633;--suave:#5b6675;--linha:#d9e1ec}
+  @page{size:A4;margin:12mm 14mm 15mm 14mm;
+    @bottom-left{content:"SKL Geo Soluções  ·  contato@sklgeosolucoes.com.br  ·  (66) 9.9273-7646";font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}
+    @bottom-right{content:"POP-GI-52  ·  página " counter(page) " de " counter(pages);font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}}
+  *{box-sizing:border-box} html,body{margin:0;background:#fff}
+  body{font:9.5pt/1.5 "Segoe UI",Arial,sans-serif;color:var(--texto);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha{max-width:182mm;margin:0 auto}
+  .cab{display:grid;grid-template-columns:52mm 1fr 44mm;gap:10px;align-items:stretch;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+  .cab img{width:100%;height:100%;min-height:24mm;object-fit:cover;display:block}
+  .cab-txt{padding:8px 4px;display:flex;flex-direction:column;justify-content:center}
+  .tipo{font-size:7.6pt;font-weight:800;letter-spacing:.14em;color:var(--ouro)}
+  h1{margin:2px 0 2px;font-size:15pt;line-height:1.15;color:var(--navy)}
+  .modulo{margin:0;font-size:8.8pt;color:var(--azul);font-weight:600}
+  .meta{border-left:1px solid var(--linha);background:#f6f8fb;font-size:8pt;display:grid;align-content:center;padding:6px 10px;gap:2px}
+  .meta div{display:flex;justify-content:space-between;gap:8px}
+  .meta span{color:var(--suave)} .meta b{color:var(--navy)}
+  .faixa{height:3px;background:linear-gradient(90deg,var(--ouro),#f0cf74 45%,transparent);border-radius:2px;margin:9px 0 10px}
+  .ficha{display:grid;grid-template-columns:34mm 1fr;border:1px solid var(--linha);border-radius:10px;overflow:hidden;font-size:9pt;margin-bottom:10px}
+  .ficha dt{background:#f4f7fb;color:var(--navy);font-weight:700;padding:5px 9px;border-bottom:1px solid var(--linha)}
+  .ficha dd{margin:0;padding:5px 10px;border-bottom:1px solid var(--linha)}
+  .ficha dt:nth-last-of-type(1),.ficha dd:last-of-type{border-bottom:0}
+  h2{font-size:11pt;color:var(--navy);margin:12px 0 5px;padding-bottom:2px;border-bottom:1.5px solid var(--linha);break-after:avoid}
+  ol.passos{margin:4px 0 6px;padding-left:0;list-style:none;counter-reset:p}
+  ol.passos > li{counter-increment:p;position:relative;padding:0 0 6px 30px;margin:0}
+  ol.passos > li::before{content:counter(p);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:9pt;display:flex;align-items:center;justify-content:center}
+  ul{margin:3px 0 6px;padding-left:18px} li{margin:0 0 3px}
+  .figura{text-align:center;margin:7px 0 4px;break-inside:avoid}
+  .figura img{max-width:100%;max-height:96mm;border:1px solid var(--linha);border-radius:8px}
+  .figura.estreita img{max-height:110mm}
+  .duas .figura img,.duas .figura.estreita img{max-height:72mm}
+  .legenda{font-size:8pt;color:var(--suave);margin-top:2px}
+  .duas{display:grid;grid-template-columns:1.8fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+  .atencao{background:#fff8e6;border:1px solid #f0dca6;border-left:4px solid var(--ouro);border-radius:0 8px 8px 0;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .atencao p{margin:0 0 3px}
+  .bt{display:inline-block;background:#e9f1fa;border:1px solid #cddcee;border-radius:5px;padding:0 5px;font-weight:600;color:var(--navy);font-size:8.6pt;white-space:nowrap}
+  h3{font-size:10pt;color:var(--navy);margin:10px 0 4px;break-after:avoid}
+  table.tabela{width:100%;border-collapse:collapse;font-size:8.6pt;margin:4px 0 6px;break-inside:avoid}
+  table.tabela th,table.tabela td{border:1px solid var(--linha);padding:4px 7px;text-align:left;vertical-align:top}
+  table.tabela th{background:#f4f7fb;color:var(--navy)}
+  .errado,.certo,.porque{border-radius:8px;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .errado{background:#fdeeee;border:1px solid #f2c4c4;border-left:4px solid #c62828}
+  .certo{background:#ecf7ef;border:1px solid #bfe0c8;border-left:4px solid #2e7d32}
+  .porque{background:#eef4fb;border:1px solid #cddcee;border-left:4px solid var(--azul)}
+  .errado b.tag,.certo b.tag,.porque b.tag{display:block;font-size:8pt;letter-spacing:.08em;margin-bottom:2px}
+  .errado b.tag{color:#c62828} .certo b.tag{color:#2e7d32} .porque b.tag{color:var(--azul)}
+  .errado p,.certo p,.porque p{margin:0 0 3px}
+  table.conta{border-collapse:collapse;font-size:9pt;margin:4px 0;break-inside:avoid}
+  table.conta td{padding:2px 10px 2px 0} table.conta td.v{text-align:right;font-weight:700} table.conta tr.tot td{border-top:1px solid #9aa6b5;font-weight:800}
+  table.controle{width:100%;border-collapse:collapse;font-size:8.2pt;margin-top:4px}
+  table.controle th,table.controle td{border:1px solid var(--linha);padding:3px 7px;text-align:left}
+  table.controle th{background:#f4f7fb;color:var(--navy)}</style></head>
+<body><div class="folha">
+<header class="cab">
+  <img src="banner.jpg" alt="SKL Geo Soluções">
+  <div class="cab-txt"><span class="tipo">PROCEDIMENTO OPERACIONAL PADRÃO</span><h1>Lançar no Financeiro o fechamento que o corretor marcou (sem contar duas vezes)</h1><p class="modulo">SKL Gestão Imobiliária · Avisos 🔔 · Financeiro → Resumo · Financeiro → Contratos · Negociações</p></div>
+  <div class="meta"><div><span>Código</span><b>POP-GI-52</b></div><div><span>Versão</span><b>1.0</b></div>
+    <div><span>Vigência</span><b>17/12/2026</b></div><div><span>Sistema</span><b>0.23.2</b></div></div>
+</header>
+<div class="faixa"></div>
+<dl class="ficha"><dt>Objetivo</dt><dd>Fazer cada negócio entrar uma vez só no Painel, nas metas, no ranking e no Resultado: o corretor informa o fechamento e quem cuida do financeiro lança.</dd><dt>Aplicação</dt><dd>Sempre que um corretor marcar um negócio como Fechado, e quando for lançar um contrato pelo “+ Novo contrato”.</dd><dt>Responsáveis</dt><dd>Corretor (marca o negócio como Fechado). Administrador, Central e financeiro (lançam). Quem lança é quem tem a permissão “Gerir o financeiro”.</dd><dt>Pré-requisitos</dt><dd>Função “Fechamento do corretor só conta depois que a Central lança” ligada em Configurações → Imobiliária e acessos → Funções (já vem ligada).</dd><dt>Resultado esperado</dt><dd>O fechamento passa a contar uma vez só: pelo contrato (quando houver) ou pelo próprio negócio (quando não houver contrato). O corretor recebe o aviso “✅ Fechamento lançado”.</dd></dl>
+<h2>1. Procedimento</h2>
+<h3>Como funciona agora</h3>
+    <p>Quando o corretor marca o negócio como <b>Fechado</b>, ele aparece para o corretor como <b>“⏳ Aguardando a Central lançar no Financeiro”</b> e <b>ainda não entra</b> no Painel, nas metas, no ranking, no Mercado nem no Resultado.</p>
+    <div class="figura"><img src="img/156_fech_corretor.jpg" alt=""><div class="legenda">O que o corretor vê no negócio depois de marcar como Fechado.</div></div>
+    <p>Quem cuida do financeiro recebe um aviso no sino 🔔 e o fechamento aparece no topo do <b>Financeiro → Resumo</b>, no quadro <b>🤝 Fechamentos aguardando lançamento</b>.</p>
+    <div class="figura"><img src="img/147_fech_aviso.jpg" alt=""><div class="legenda">Aviso “🤝 Fechamento para lançar” no sino. Tocar nele abre a janela de lançamento.</div></div>
+    <div class="figura"><img src="img/148_fech_resumo.jpg" alt=""><div class="legenda">Financeiro → Resumo: o quadro lista os fechamentos que ainda não foram lançados.</div></div>
+    <h3>Parte A — Abrir o fechamento</h3>
+    <ol class="passos">
+      <li>Toque no aviso do sino 🔔 <b>ou</b> vá em <span class="bt">Financeiro</span> → <span class="bt">Resumo</span> e toque no fechamento dentro do quadro <b>Fechamentos aguardando lançamento</b>.</li>
+      <li>Abre a janela <b>Fechamento informado pelo corretor</b>, com corretor, valor, data e o resumo que ele escreveu. Escolha uma das 4 opções (Partes B a E).
+        <div class="figura"><img src="img/149_fech_janela.jpg" alt=""><div class="legenda">As 4 formas de lançar o fechamento.</div></div></li>
+    </ol>
+    <h3>Parte B — Lançar o contrato (o mais comum)</h3>
+    <ol class="passos">
+      <li>Toque em <span class="bt">📄 Lançar o contrato</span>. Abre o contrato <b>já preenchido</b> com o imóvel, o cliente, o corretor e o valor do fechamento.
+        <div class="figura"><img src="img/150_fech_contrato.jpg" alt=""><div class="legenda">Contrato aberto a partir do fechamento: confira valor e corretor.</div></div></li>
+      <li>Confira e complete (data, comissão, forma de pagamento, parceiros) e toque em <span class="bt">Criar contrato</span>.</li>
+      <li>Pronto: o contrato fica ligado ao fechamento e <b>conta uma vez só</b>, pelos valores do contrato. O fechamento sai do quadro e o corretor recebe “✅ Fechamento lançado”.</li>
+    </ol>
+    <h3>Parte C — O contrato já foi lançado antes: ligar</h3>
+    <ol class="passos">
+      <li>Toque em <span class="bt">🔗 Já lancei o contrato: ligar</span>.</li>
+      <li>Escolha o contrato na lista. Os marcados com <b>★</b> são do mesmo imóvel ou do mesmo valor do fechamento.
+        <div class="figura"><img src="img/151_fech_ligar.jpg" alt=""><div class="legenda">Escolha o contrato que já está no Financeiro e toque em Ligar ao contrato.</div></div></li>
+      <li>Toque em <span class="bt">Ligar ao contrato</span>. A partir daí conta <b>só o contrato</b>; o fechamento do corretor deixa de ser contado à parte. É assim que se desfaz a contagem em dobro dos negócios antigos.</li>
+    </ol>
+    <h3>Parte D — Não vai ter contrato no sistema: lançar sem contrato</h3>
+    <ol class="passos">
+      <li>Toque em <span class="bt">✓ Lançar sem contrato</span>. A janela mostra o valor e o corretor que vão contar.
+        <div class="figura"><img src="img/152_fech_sem.jpg" alt=""><div class="legenda">Lançar sem contrato: conta o próprio fechamento, com o valor e o corretor informados.</div></div></li>
+      <li>Confirme em <span class="bt">Lançar sem contrato</span>. Use só quando a imobiliária não vai registrar contrato desse negócio no sistema. Se depois lançar um contrato, ligue-o (Parte C): o contrato passa a ser o que conta.</li>
+    </ol>
+    <h3>Parte E — O negócio não fechou: devolver ao corretor</h3>
+    <ol class="passos">
+      <li>Toque em <span class="bt">↩️ Não fechou: devolver ao corretor</span>.</li>
+      <li>Escreva o motivo (obrigatório; o corretor recebe esse texto) e toque em <span class="bt">Devolver ao corretor</span>.
+        <div class="figura"><img src="img/153_fech_devolver.jpg" alt=""><div class="legenda">O negócio volta para “em andamento” e o corretor recebe o aviso com o motivo.</div></div></li>
+      <li>Quando o cliente assinar de verdade, o corretor marca como Fechado de novo e o aviso volta para a Central.</li>
+    </ol>
+    <h3>Parte F — Lançando pelo “+ Novo contrato”</h3>
+    <ol class="passos">
+      <li>Em <span class="bt">Financeiro</span> → <span class="bt">Contratos</span> → <span class="bt">+ Novo contrato</span>, quando houver fechamentos esperando, aparece no topo a pergunta <b>“Este contrato é de um fechamento informado por corretor?”</b>.
+        <div class="figura"><img src="img/154_fech_novo.jpg" alt=""><div class="legenda">Escolha o fechamento: o contrato vem preenchido e fica ligado a ele.</div></div></li>
+      <li>Se for, escolha o fechamento na lista: o contrato vem preenchido e fica ligado (não conta duas vezes). Se não for, deixe <b>“Não — contrato avulso”</b>.</li>
+    </ol>
+    <h3>Parte G — Dentro do negócio</h3>
+    <p>Quem cuida do financeiro também vê, dentro do negócio fechado, a faixa <b>“⏳ Fechamento informado pelo corretor”</b> com o botão de criar o contrato e o link <b>Outras opções</b> (ligar, lançar sem contrato, devolver).</p>
+    <div class="figura"><img src="img/155_fech_negocio.jpg" alt=""><div class="legenda">No negócio fechado: criar o contrato ou abrir as outras opções.</div></div>
+<h2>2. Pontos de atenção</h2><div class="atencao"><p>O que <b>conta</b> nos números (Painel, metas, ranking, Mercado e Financeiro → Resultado): os contratos, os fechamentos lançados sem contrato e o histórico importado. O fechamento que ainda espera a Central <b>não conta</b>.</p>
+      <p>Contrato ligado a um fechamento conta pelos valores <b>do contrato</b> (valor, corretor, participantes e comissão). Confira esses campos no contrato.</p>
+      <p>Os <b>Indicadores do CRM</b> (funil e conversão) continuam mostrando o que os corretores marcaram como Fechado, porque medem o trabalho de cada um, não o faturamento.</p>
+      <p>A função pode ser desligada em Configurações → Imobiliária e acessos → Funções. Desligada, o fechamento do corretor volta a contar na hora (e um contrato lançado à parte contaria de novo).
+      <div class="figura"><img src="img/157_fech_funcao.jpg" alt=""><div class="legenda">A função em Configurações → Funções (já vem ligada).</div></div></p></div>
+<h2>3. Controle do documento</h2>
+<table class="controle"><tr><th>Elaborado por</th><th>Versão</th><th>Data</th><th>Alteração</th></tr>
+  <tr><td>SKL Geo Soluções</td><td>1.0</td><td>17/12/2026</td><td>Emissão inicial.</td></tr></table>
+</div></body></html>
