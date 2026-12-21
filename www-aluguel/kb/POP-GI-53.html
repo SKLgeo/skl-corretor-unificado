@@ -1,0 +1,132 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @media screen{ body{padding:16px 0 28px;background:#fff} .folha{padding:0 16px} }
+  @media screen and (max-width:720px){
+    body{font-size:15px} .cab{grid-template-columns:1fr} .cab img{max-height:96px}
+    .meta{border-left:0;border-top:1px solid var(--linha)} .ficha{grid-template-columns:1fr} .ficha dt{border-bottom:0}
+    .duas{grid-template-columns:1fr} .figura img,.duas .figura img{max-height:none} h1{font-size:20px}
+  }
+</style><meta charset="utf-8"><title>POP-GI-53 · Acompanhar o VGC efetivo (só a comissão que entrou no caixa)</title><style>
+  :root{--navy:#0a2a66;--azul:#1e8fd6;--ouro:#c9962c;--texto:#1d2633;--suave:#5b6675;--linha:#d9e1ec}
+  @page{size:A4;margin:12mm 14mm 15mm 14mm;
+    @bottom-left{content:"SKL Geo Soluções  ·  contato@sklgeosolucoes.com.br  ·  (66) 9.9273-7646";font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}
+    @bottom-right{content:"POP-GI-53  ·  página " counter(page) " de " counter(pages);font:7.8pt "Segoe UI",Arial,sans-serif;color:#5b6675}}
+  *{box-sizing:border-box} html,body{margin:0;background:#fff}
+  body{font:9.5pt/1.5 "Segoe UI",Arial,sans-serif;color:var(--texto);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha{max-width:182mm;margin:0 auto}
+  .cab{display:grid;grid-template-columns:52mm 1fr 44mm;gap:10px;align-items:stretch;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+  .cab img{width:100%;height:100%;min-height:24mm;object-fit:cover;display:block}
+  .cab-txt{padding:8px 4px;display:flex;flex-direction:column;justify-content:center}
+  .tipo{font-size:7.6pt;font-weight:800;letter-spacing:.14em;color:var(--ouro)}
+  h1{margin:2px 0 2px;font-size:15pt;line-height:1.15;color:var(--navy)}
+  .modulo{margin:0;font-size:8.8pt;color:var(--azul);font-weight:600}
+  .meta{border-left:1px solid var(--linha);background:#f6f8fb;font-size:8pt;display:grid;align-content:center;padding:6px 10px;gap:2px}
+  .meta div{display:flex;justify-content:space-between;gap:8px}
+  .meta span{color:var(--suave)} .meta b{color:var(--navy)}
+  .faixa{height:3px;background:linear-gradient(90deg,var(--ouro),#f0cf74 45%,transparent);border-radius:2px;margin:9px 0 10px}
+  .ficha{display:grid;grid-template-columns:34mm 1fr;border:1px solid var(--linha);border-radius:10px;overflow:hidden;font-size:9pt;margin-bottom:10px}
+  .ficha dt{background:#f4f7fb;color:var(--navy);font-weight:700;padding:5px 9px;border-bottom:1px solid var(--linha)}
+  .ficha dd{margin:0;padding:5px 10px;border-bottom:1px solid var(--linha)}
+  .ficha dt:nth-last-of-type(1),.ficha dd:last-of-type{border-bottom:0}
+  h2{font-size:11pt;color:var(--navy);margin:12px 0 5px;padding-bottom:2px;border-bottom:1.5px solid var(--linha);break-after:avoid}
+  ol.passos{margin:4px 0 6px;padding-left:0;list-style:none;counter-reset:p}
+  ol.passos > li{counter-increment:p;position:relative;padding:0 0 6px 30px;margin:0}
+  ol.passos > li::before{content:counter(p);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:9pt;display:flex;align-items:center;justify-content:center}
+  ul{margin:3px 0 6px;padding-left:18px} li{margin:0 0 3px}
+  .figura{text-align:center;margin:7px 0 4px;break-inside:avoid}
+  .figura img{max-width:100%;max-height:96mm;border:1px solid var(--linha);border-radius:8px}
+  .figura.estreita img{max-height:110mm}
+  .duas .figura img,.duas .figura.estreita img{max-height:72mm}
+  .legenda{font-size:8pt;color:var(--suave);margin-top:2px}
+  .duas{display:grid;grid-template-columns:1.8fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+  .atencao{background:#fff8e6;border:1px solid #f0dca6;border-left:4px solid var(--ouro);border-radius:0 8px 8px 0;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .atencao p{margin:0 0 3px}
+  .bt{display:inline-block;background:#e9f1fa;border:1px solid #cddcee;border-radius:5px;padding:0 5px;font-weight:600;color:var(--navy);font-size:8.6pt;white-space:nowrap}
+  h3{font-size:10pt;color:var(--navy);margin:10px 0 4px;break-after:avoid}
+  table.tabela{width:100%;border-collapse:collapse;font-size:8.6pt;margin:4px 0 6px;break-inside:avoid}
+  table.tabela th,table.tabela td{border:1px solid var(--linha);padding:4px 7px;text-align:left;vertical-align:top}
+  table.tabela th{background:#f4f7fb;color:var(--navy)}
+  .errado,.certo,.porque{border-radius:8px;padding:6px 11px;margin:6px 0;break-inside:avoid}
+  .errado{background:#fdeeee;border:1px solid #f2c4c4;border-left:4px solid #c62828}
+  .certo{background:#ecf7ef;border:1px solid #bfe0c8;border-left:4px solid #2e7d32}
+  .porque{background:#eef4fb;border:1px solid #cddcee;border-left:4px solid var(--azul)}
+  .errado b.tag,.certo b.tag,.porque b.tag{display:block;font-size:8pt;letter-spacing:.08em;margin-bottom:2px}
+  .errado b.tag{color:#c62828} .certo b.tag{color:#2e7d32} .porque b.tag{color:var(--azul)}
+  .errado p,.certo p,.porque p{margin:0 0 3px}
+  table.conta{border-collapse:collapse;font-size:9pt;margin:4px 0;break-inside:avoid}
+  table.conta td{padding:2px 10px 2px 0} table.conta td.v{text-align:right;font-weight:700} table.conta tr.tot td{border-top:1px solid #9aa6b5;font-weight:800}
+  table.controle{width:100%;border-collapse:collapse;font-size:8.2pt;margin-top:4px}
+  table.controle th,table.controle td{border:1px solid var(--linha);padding:3px 7px;text-align:left}
+  table.controle th{background:#f4f7fb;color:var(--navy)}</style></head>
+<body><div class="folha">
+<header class="cab">
+  <img src="banner.jpg" alt="SKL Geo Soluções">
+  <div class="cab-txt"><span class="tipo">PROCEDIMENTO OPERACIONAL PADRÃO</span><h1>Acompanhar o VGC efetivo (só a comissão que entrou no caixa)</h1><p class="modulo">SKL Gestão Imobiliária · 📊 Painel → 💵 VGC efetivo · Indicadores → Ranking da equipe · Comissões → Metas · Avisos 🔔</p></div>
+  <div class="meta"><div><span>Código</span><b>POP-GI-53</b></div><div><span>Versão</span><b>1.0</b></div>
+    <div><span>Vigência</span><b>20/12/2026</b></div><div><span>Sistema</span><b>0.23.3</b></div></div>
+</header>
+<div class="faixa"></div>
+<dl class="ficha"><dt>Objetivo</dt><dd>Ver e ranquear a equipe pela comissão que realmente foi recebida (VGC efetivo), e não só pelo que foi fechado, para que venda que caiu não continue no ranking nem nas metas.</dd><dt>Aplicação</dt><dd>Acompanhamento do mês e do trimestre, ranking da equipe, metas e conferência das comissões a receber.</dd><dt>Responsáveis</dt><dd>Administrador, Central e financeiro (marcam o recebimento e mudam a regra). Quem vê o Painel acompanha os números.</dd><dt>Pré-requisitos</dt><dd>A comissão de cada negócio ou contrato precisa estar lançada como parcela a receber (Comissão no contrato ou Financeiro → Comissões a receber). Sem parcela lançada, o negócio conta zero no VGC efetivo.</dd><dt>Resultado esperado</dt><dd>O VGC efetivo mostra só o que entrou, no mês em que entrou. O VGC gerado (no fechamento) continua existindo nas outras telas, como antes.</dd></dl>
+<h2>1. Procedimento</h2>
+<h3>O que é o VGC efetivo</h3>
+    <p><b>VGC gerado</b> = a comissão do negócio no dia em que ele fecha (é o VGC que já existia). <b>VGC efetivo</b> = só a parte dessa comissão que já foi <b>recebida</b>, ou seja, a parcela marcada como <b>✓ Recebido</b> no Financeiro.</p>
+    <ul><li>Conta no <b>mês em que o dinheiro entrou</b> (a imobiliária pode trocar para o mês do contrato, Parte G).</li>
+      <li>Comissão parcelada conta <b>aos poucos</b>: cada parcela recebida soma a sua parte.</li>
+      <li>Negócio <b>sem parcela de comissão lançada conta zero</b> até lançarem e marcarem como recebido.</li></ul>
+    <h3>Parte A — Abrir a tela</h3>
+    <ol class="passos">
+      <li>Toque em <span class="bt">📊 Painel</span> e, no menu da esquerda, em <span class="bt">💵 VGC efetivo</span>.
+        <div class="figura"><img src="img/159_vgce_menu.jpg" alt=""><div class="legenda">A tela nova fica no menu do Painel, entre VGC e Contas a pagar.</div></div></li>
+      <li>Escolha o período no topo (ano, trimestre ou mês) e, se quiser, <b>Casa e parceiros</b>, <b>Só corretores da casa</b> ou <b>Só parceiros</b>.</li>
+    </ol>
+    <h3>Parte B — Ler os números</h3>
+    <div class="figura"><img src="img/160_vgce_topo.jpg" alt=""><div class="legenda">VGC efetivo (o que entrou no período), VGC gerado (o que fechou no período), quanto do gerado já foi efetivado e quanto falta.</div></div>
+    <ul><li><b>VGC efetivo:</b> comissão recebida dentro do período.</li>
+      <li><b>VGC gerado:</b> comissão dos negócios fechados no período.</li>
+      <li><b>Já efetivado:</b> quanto do VGC gerado no período já foi recebido.</li>
+      <li><b>Falta efetivar:</b> o que ainda não entrou, com o número de negócios sem a comissão lançada.</li></ul>
+    <h3>Parte C — Gerado × efetivo no tempo</h3>
+    <div class="figura"><img src="img/161_vgce_tempo.jpg" alt=""><div class="legenda">As duas linhas mês a mês: a distância entre elas é o que ainda não entrou.</div></div>
+    <h3>Parte D — Ranking pelo VGC efetivo</h3>
+    <ol class="passos">
+      <li>O quadro <b>Ranking pelo VGC efetivo</b> mostra cada corretor (e parceiro) com o que entrou no período, o VGC gerado no mesmo período e a % efetivada.
+        <div class="figura"><img src="img/162_vgce_ranking.jpg" alt=""><div class="legenda">Ranking pelo que entrou. A coluna Efetivado compara com o que foi fechado no mesmo período.</div></div></li>
+      <li>Toque no nome (ou na barra) para ver cada recebimento da pessoa: data em que entrou, imóvel, contrato e a parte recebida.
+        <div class="figura"><img src="img/163_vgce_detalhe.jpg" alt=""><div class="legenda">Os recebimentos de um corretor. ← Todos volta ao ranking.</div></div></li>
+    </ol>
+    <h3>Parte E — O que falta efetivar</h3>
+    <ol class="passos">
+      <li><b>Sem comissão lançada:</b> negócios fechados nos últimos 12 meses sem nenhuma parcela de comissão. Toque em <span class="bt">Abrir</span> e lance a comissão a receber (no contrato: bloco <b>Comissão</b>; ou em Financeiro → Comissões a receber).
+        <div class="figura"><img src="img/164_vgce_sem.jpg" alt=""><div class="legenda">Negócios que contam zero no VGC efetivo porque a comissão não foi lançada.</div></div></li>
+      <li><b>Vencidas há +30 dias:</b> parcelas vencidas há mais de 30 dias sem baixa. <b>Recebeu?</b> Toque em <span class="bt">✓ Recebido</span> e informe a data em que o dinheiro entrou. <b>A venda caiu?</b> Toque em <span class="bt">Abrir</span> e cancele o contrato ou marque o negócio como perdido.
+        <div class="figura"><img src="img/165_vgce_vencidas.jpg" alt=""><div class="legenda">✓ Recebido registra a data e a parcela passa a contar no VGC efetivo daquele mês.</div></div></li>
+      <li><b>A receber:</b> todas as parcelas de comissão ainda não recebidas, na ordem do vencimento.</li>
+    </ol>
+    <h3>Parte F — Ranking dos Indicadores pelo efetivo</h3>
+    <ol class="passos">
+      <li>Em <span class="bt">Indicadores</span>, no quadro <b>🏆 Ranking da equipe</b>, troque <b>VGC gerado (no fechamento)</b> por <b>💵 VGC efetivo (recebido)</b>.
+        <div class="figura"><img src="img/167_vgce_indicadores.jpg" alt=""><div class="legenda">O ranking passa a contar só o que entrou no período escolhido. A escolha fica guardada no aparelho.</div></div></li>
+    </ol>
+    <h3>Parte G — Regra do VGC efetivo e metas (Central)</h3>
+    <ol class="passos">
+      <li>Em <span class="bt">Comissões</span>, no quadro de metas, toque em <span class="bt">Editar metas</span> e role até <b>VGC EFETIVO (COMISSÃO RECEBIDA)</b>.
+        <div class="figura"><img src="img/166_vgce_metas.jpg" alt=""><div class="legenda">As três escolhas do VGC efetivo, que a própria imobiliária muda quando quiser.</div></div></li>
+      <li><b>As metas e o adicional contam pelo:</b> <b>VGC gerado</b> (como era) ou <b>VGC efetivo</b> (só a comissão já recebida). Com o efetivo, a meta e o adicional do trimestre seguem o que entrou no trimestre.</li>
+      <li><b>O VGC efetivo conta no mês:</b> <b>em que o dinheiro entrou</b> (padrão) ou <b>do contrato/fechamento</b>, depois de recebido.</li>
+      <li><b>Lembretes:</b> ligado, quem cuida do financeiro recebe no sino um aviso por dia quando houver comissão sem lançar ou vencida (Parte H).</li>
+      <li>Toque em <span class="bt">Salvar</span>.</li>
+    </ol>
+    <h3>Parte H — Aviso no sino</h3>
+    <p>Às 7h, quem lança no Financeiro recebe <b>💵 Comissões para efetivar</b> quando há negócio sem a comissão lançada ou parcela vencida há mais de 30 dias. O aviso só se repete quando o número muda (ou depois de 7 dias) e some quando não há mais pendência. Tocar nele abre a tela do VGC efetivo.</p>
+    <div class="figura"><img src="img/168_vgce_aviso.jpg" alt=""><div class="legenda">O aviso diário no sino 🔔.</div></div>
+    <h3>No celular</h3>
+    <div class="figura"><img src="img/169_vgce_celular.jpg" alt=""><div class="legenda">A mesma tela no celular: os números em dois blocos por linha.</div></div>
+<h2>2. Pontos de atenção</h2><div class="atencao"><p><b>Venda que caiu:</b> cancele o contrato ou marque o negócio como perdido. No VGC efetivo ela já não aparece (nunca teve recebimento), mas no VGC gerado ela continua até ser cancelada.</p>
+      <p>O VGC efetivo depende de duas coisas feitas no dia a dia: <b>lançar</b> a comissão a receber de cada negócio e <b>marcar como recebido</b> quando o dinheiro entrar, com a data certa.</p>
+      <p>Trocar as metas para o VGC efetivo muda também o <b>adicional</b> calculado pelas metas. Se trocar no meio do trimestre, confira a tela de metas depois de salvar.</p>
+      <p>Comissão recebida sem data (histórico importado) conta na data do vencimento.</p></div>
+<h2>3. Controle do documento</h2>
+<table class="controle"><tr><th>Elaborado por</th><th>Versão</th><th>Data</th><th>Alteração</th></tr>
+  <tr><td>SKL Geo Soluções</td><td>1.0</td><td>20/12/2026</td><td>Emissão inicial.</td></tr></table>
+</div></body></html>
