@@ -310,3 +310,16 @@ html.pg-aberto,html.pg-aberto body{overflow:hidden}
 .pg-corr-linha:hover td,.pg-corr-linha:focus td{background:#eef6f8}
 .pg-corr-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
 .pg-corr-resumo{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#365560}
+
+/* 20/12/2026: tela "💵 VGC efetivo" do Painel (vgc-efetivo.js) */
+.pg-grade[data-tela="vgce"]>.pg-cartao{grid-column:1/-1}
+.pg-vgce-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+.pg-vgce-kpis>div{display:grid;gap:2px;padding:10px 12px;border:1px solid #e3eef0;border-radius:12px;background:#f8fbfc}
+.pg-vgce-kpis>div:first-child{border-color:var(--pg-s2,#FF7433);background:#fff8f3}
+.pg-vgce-kpis span{font-size:12px;font-weight:700;color:#5b7480;text-transform:uppercase;letter-spacing:.04em}
+.pg-vgce-kpis strong{font-size:26px;color:#163a45;line-height:1.15}
+.pg-vgce-kpis small{font-size:12px;color:#5b7480}
+.pg-vgce-regra{display:block;line-height:1.5}
+.pg-vgce-regra .pg-tab{margin-left:6px;vertical-align:middle}
+#pgEfPend header{flex-wrap:wrap;gap:8px}
+@media(max-width:780px){ .pg-vgce-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .pg-vgce-kpis strong{font-size:21px} }

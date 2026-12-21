@@ -33,7 +33,8 @@
     function totalVgv(ps, parte) {
         if (ps.length === 1) return ps[0].vgv;
         const vistos = new Map();
-        ps.forEach(p => p.itens.forEach(it => vistos.set(it.d.chave, it.d)));
+        // no VGC efetivo cada parcela recebida é um pedaço do negócio (mesma chave, datas diferentes): conta cada pedaço uma vez
+        ps.forEach(p => p.itens.forEach(it => vistos.set(it.d.chave + (it.d.fr != null ? "|" + it.d.peca : ""), it.d)));
         const integral = modoVgv() === "integral";
         return [ ...vistos.values() ].reduce((s, d) => s + d.valor * (integral ? 1 : fator(d, parte)), 0);
     }
@@ -51,7 +52,11 @@
     }
     function normalizar(d) {
         const com = Number(d.comissao_total || 0), parc = Math.min(Number(d.parceiro_valor || 0), com);
-        return { ...d, com, parc, valor: Number(d.valor || 0), fracParc: com > 0 ? parc / com : 0, parceiros: agrupar(d.parceiros), casa: d.casa || [], chave: chaveDe(d) };
+        const r = d.receb || {};
+        const receb = { total: Number(r.total || 0), qtd: Number(r.qtd || 0), recebido: Number(r.recebido || 0), importado: !!r.importado,
+            recebidos: (r.recebidos || []).map(x => ({ ...x, dia: String(x.dia || "").slice(0, 10), valor: Number(x.valor || 0) })),
+            abertas: (r.abertas || []).map(x => ({ ...x, valor: Number(x.valor || 0) })) };
+        return { ...d, com, parc, valor: Number(d.valor || 0), fracParc: com > 0 ? parc / com : 0, parceiros: agrupar(d.parceiros), casa: d.casa || [], chave: chaveDe(d), receb };
     }
     // 15/12/2026: os negócios importados do histórico (planilha/Power BI) têm só o NOME do corretor, sem a conta. Para a mesma
     // pessoa não aparecer em duas linhas ("Roberta Vilalba" e "Roberta Vilalba Reis"), o nome sem conta é ligado à conta cujo
@@ -118,6 +123,46 @@
         return [ ...m.values() ].sort((a, b) => b.vgc - a.vgc || a.nome.localeCompare(b.nome, "pt-BR"));
     }
 
+    // ------------------------------------------------------------------ VGC efetivo (20/12/2026, Cerrado)
+    // VGC efetivo = só a comissão que entrou no caixa (parcela de comissão marcada "Recebido" no Financeiro). Cada parcela
+    // recebida vira um "pedaço" do negócio com a fração recebida (parcela ÷ total das parcelas) e a data em que entrou —
+    // ou, se a imobiliária escolheu (Metas → Editar metas), a data do contrato. Sem parcela lançada, o negócio conta zero.
+    let cfg = null, cfgCarteira = null;
+    function config(ctx, forcar) {
+        if (!ctx || !ctx.sb) return Promise.resolve({ data: "recebimento", metas_base: "gerado", avisos: true });
+        const cart = ctx.carteiraId();
+        if (forcar || !cfg || cfgCarteira !== cart) {
+            cfgCarteira = cart;
+            cfg = ctx.sb.rpc("vgce_config", { p_carteira: cart })
+                .then(r => r.error || !r.data ? { data: "recebimento", metas_base: "gerado", avisos: true } : r.data);
+        }
+        return cfg;
+    }
+    function escalar(d, fr, dia, peca) {
+        return { ...d, dia, fr, peca: peca || dia, valor: d.valor * fr, com: d.com * fr, parc: d.parc * fr,
+            parceiros: d.parceiros.map(p => ({ ...p, valor: p.valor * fr })), casa: d.casa.map(c => ({ ...c, vgc: Number(c.vgc || 0) * fr })) };
+    }
+    function efetivo(lista, modoData) {
+        const out = [];
+        (lista || []).forEach(d => {
+            const r = d.receb || {}, tot = Math.max(r.total || 0, r.recebido || 0);
+            if (!(tot > 0)) return;
+            if (modoData === "contrato") { const fr = Math.min((r.recebido || 0) / tot, 1); if (fr > 0) out.push(escalar(d, fr, d.dia)); return; }
+            (r.recebidos || []).forEach(x => { const fr = x.valor / tot; if (fr > 0 && x.dia) out.push(escalar(d, fr, x.dia, x.id)); });
+        });
+        return out;
+    }
+    // fração já recebida de um negócio (0 a 1)
+    const fracRecebida = d => { const r = d.receb || {}, tot = Math.max(r.total || 0, r.recebido || 0); return tot > 0 ? Math.min((r.recebido || 0) / tot, 1) : 0; };
+    const CHAVE_BASE = "sklu_alug_vgc_base";
+    function baseVgc() { try { return localStorage.getItem(CHAVE_BASE) === "efetivo" ? "efetivo" : "gerado"; } catch (e) { return "gerado"; } }
+    function ligarSeletorBase(sel, aoMudar) {
+        if (!sel) return;
+        sel.innerHTML = `<option value="gerado">VGC gerado (no fechamento)</option><option value="efetivo">💵 VGC efetivo (recebido)</option>`;
+        sel.value = baseVgc();
+        sel.onchange = () => { try { localStorage.setItem(CHAVE_BASE, sel.value); } catch (e) { /* sem armazenamento */ } if (aoMudar) aoMudar(); };
+    }
+
     // ------------------------------------------------------------------ Indicadores → 🏆 Ranking da equipe
     let aba = "total", parteRank = "ambos", ultimo = null;
     const abaAtual = () => aba;
@@ -134,6 +179,7 @@
         sel.innerHTML = PARTES.map(([ v, t ]) => `<option value="${v}">${t}</option>`).join("");
         sel.addEventListener("change", () => { parteRank = sel.value; desenharRanking(); });
         ligarSeletorVgv($("painelRankVgv"), desenharRanking);
+        ligarSeletorBase($("painelRankBase"), desenharRanking);
     }
     // chamado pelo crm-painel.js a cada redesenho dos Indicadores
     async function renderRanking(op) {
@@ -144,7 +190,7 @@
         montarRanking();
         ultimo = op;
         $("painelRanking").innerHTML = `<p class="muted-text">Carregando…</p>`;
-        try { op.lista = await negocios(op.ctx); }
+        try { [ op.lista, op.cfg ] = await Promise.all([ negocios(op.ctx), config(op.ctx) ]); }
         catch (e) { $("painelRanking").innerHTML = `<p class="muted-text">${h(op.ctx.traduzErro ? op.ctx.traduzErro(e.message) : e.message)}</p>`; return; }
         if (ultimo !== op) return;
         desenharRanking();
@@ -156,15 +202,18 @@
         $("painelRanking").hidden = captacao;
         $("painelRankParte").hidden = captacao;
         if ($("painelRankVgv")) $("painelRankVgv").hidden = captacao;
+        if ($("painelRankBase")) $("painelRankBase").hidden = captacao;
+        const ef = baseVgc() === "efetivo", dataEf = (op.cfg && op.cfg.data) || "recebimento";
         const cap = $("painelCaptacaoBloco");
         if (cap) cap.hidden = !captacao;
         $("painelRankNota").textContent = captacao
             ? "Imóveis aprovados no período, por quem captou."
-            : `Negócios fechados no período (${op.rotulo}), ${ROT_PARTE[parteRank]}. VGC = a parte da comissão de cada um. ${notaVgv()} Negócio com parceiro: a parte do parceiro sai da comissão antes de dividir entre os corretores da casa.`;
+            : (ef ? `💵 VGC efetivo: só a comissão já marcada como recebida, contada no mês ${dataEf === "contrato" ? "do contrato" : "em que o dinheiro entrou"}. Negócio sem parcela de comissão lançada conta zero. ` : "")
+            + `Negócios ${ef ? "com comissão recebida" : "fechados"} no período (${op.rotulo}), ${ROT_PARTE[parteRank]}. VGC = a parte da comissão de cada um. ${notaVgv()} Negócio com parceiro: a parte do parceiro sai da comissão antes de dividir entre os corretores da casa.`;
         if (captacao || !op.lista) return;
         const desde = op.desde.getTime(), ate = op.ate.getTime();
         const fin = aba === "venda" ? "venda" : aba === "aluguel" ? "locacao" : null;
-        const lista = op.lista.filter(d => {
+        const lista = (ef ? efetivo(op.lista, dataEf) : op.lista).filter(d => {
             const t = new Date(d.dia + "T12:00:00").getTime();
             return t >= desde && t <= ate && (!fin || d.finalidade === fin);
         });
@@ -172,14 +221,14 @@
         if (op.corretor) ps = ps.filter(p => p.chave === op.corretor);
         const totVgc = ps.reduce((s, p) => s + p.vgc, 0), totVgv = totalVgv(ps, parteRank);
         const med = n => n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : n + "º";
-        $("painelRanking").innerHTML = ps.length ? `<div class="painel-tabela"><table class="rk-tabela"><thead><tr><th>Posição</th><th>Pessoa</th><th>Negócios</th><th>VGV</th><th>VGC</th><th>% do VGC</th></tr></thead><tbody>
+        $("painelRanking").innerHTML = ps.length ? `<div class="painel-tabela"><table class="rk-tabela"><thead><tr><th>Posição</th><th>Pessoa</th><th>Negócios</th><th>VGV</th><th>${ef ? "VGC efetivo" : "VGC"}</th><th>% do VGC</th></tr></thead><tbody>
             ${ps.map((p, i) => `<tr><td><span class="painel-captacao-pos">${med(i + 1)}</span></td><td>${p.tipo === "parceiro" ? "🤝 " : ""}<b>${h(p.nome)}</b>${p.tipo === "parceiro" ? ` <small class="muted-text">parceiro</small>` : ""}</td>
               <td>${p.negocios.size}</td><td>${h(dinheiro(p.vgv))}</td><td><b>${h(dinheiro(p.vgc))}</b></td><td>${totVgc ? Math.round(p.vgc * 1000 / totVgc) / 10 : 0}%</td></tr>`).join("")}
             </tbody><tfoot><tr><td></td><td><b>Total</b></td><td>${new Set(ps.flatMap(p => [ ...p.negocios ])).size}</td><td>${h(dinheiro(totVgv))}</td><td><b>${h(dinheiro(totVgc))}</b></td><td></td></tr></tfoot></table></div>`
-            : `<p class="muted-text">Nenhum negócio fechado ${fin ? (fin === "venda" ? "de venda " : "de aluguel ") : ""}no período.</p>`;
-        if (op.csv) op.csv([ [ `Ranking (${aba}, ${ROT_PARTE[parteRank]})`, "Pessoa", "Tipo", "Negócios", "VGV", "VGC" ],
+            : `<p class="muted-text">${ef ? "Nenhuma comissão recebida" : "Nenhum negócio fechado"} ${fin ? (fin === "venda" ? "de venda " : "de aluguel ") : ""}no período.</p>`;
+        if (op.csv) op.csv([ [ `Ranking (${aba}, ${ROT_PARTE[parteRank]}${ef ? ", VGC efetivo" : ""})`, "Pessoa", "Tipo", "Negócios", "VGV", ef ? "VGC efetivo" : "VGC" ],
             ...ps.map((p, i) => [ `${i + 1}º`, p.nome, p.tipo === "parceiro" ? "Parceiro" : "Corretor da casa", String(p.negocios.size), p.vgv.toFixed(2).replace(".", ","), p.vgc.toFixed(2).replace(".", ",") ]), [] ]);
     }
 
-    window.SKLBi = { negocios, fator, pessoas, chaveDe, modoVgv, ligarSeletorVgv, notaVgv, totalVgv, PARTES, ROT_PARTE, renderRanking, abaRanking: abaAtual, limpar: () => { cache = null; } };
+    window.SKLBi = { negocios, config, efetivo, fracRecebida, baseVgc, ligarSeletorBase, fator, pessoas, chaveDe, modoVgv, ligarSeletorVgv, notaVgv, totalVgv, PARTES, ROT_PARTE, renderRanking, abaRanking: abaAtual, limpar: () => { cache = null; cfg = null; } };
 })();

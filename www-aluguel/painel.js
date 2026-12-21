@@ -40,6 +40,7 @@
         { id: "locacao", ico: "🔑", nome: "Locação", dica: "Todos os quadros, só com as locações", quadros: null, filtro: "locacao" },
         { id: "vgv", ico: "📈", nome: "VGV", dica: "Valor geral de vendas e negócios fechados", quadros: [ "pgVgv", "pgQtd", "pgVxl", "pgSeg", "pgParc" ] },
         { id: "vgc", ico: "💰", nome: "VGC", dica: "Comissões geradas (VGC), por corretor e metas", quadros: [ "pgVgcMes", "pgMeta", "pgAneis", "pgCorr" ] },
+        { id: "vgce", ico: "💵", nome: "VGC efetivo", dica: "Só a comissão que já entrou no caixa (VGC efetivo), por corretor, e o que falta efetivar", quadros: null },
         { id: "pagar", ico: "📤", nome: "Contas a pagar", dica: "Contas a pagar, despesas e vencimentos", quadros: [ "pgPend", "pgCal", "pgDesp" ] },
         { id: "comissoes", ico: "🤝", nome: "Comissões", dica: "Comissões a receber e a pagar aos corretores", quadros: [ "pgAneis", "pgPend", "pgComCor" ] },
         { id: "mercado", ico: "📍", nome: "Mercado", dica: "Faixas de valor, bairros e tipos que mais fecham ou são procurados", quadros: null }
@@ -322,6 +323,7 @@
     function desenhar(d) {
         $("pgGrade").dataset.tela = tela;
         if (tela === "mercado") return desenharMercado();
+        if (tela === "vgce") return desenharEfetivo();
         const grade = $("pgGrade");
         const segP = per.pgSeg || "12m";
         const def = TELAS.find(t => t.id === tela) || TELAS[0];
@@ -1075,7 +1077,18 @@
         box.querySelectorAll("[data-parte]").forEach(sp => { const p = partes.find(x => x.nome === sp.dataset.parte); ligarDica(sp, () => `<b>${h(p.nome)}</b><br>${h(dinheiro(p.v))} · ${h(pct(p.v / total * 100))}`); });
     }
 
+    // 20/12/2026: tela "💵 VGC efetivo" (vgc-efetivo.js) — usa o período do topo e o seletor de casa/parceiros
+    function desenharEfetivo() {
+        const grade = $("pgGrade");
+        if (!window.SKLVgce) { grade.innerHTML = `<p class="pg-vazio">VGC efetivo indisponível nesta versão.</p>`; return; }
+        const [ ini, fim ] = intervaloDe(periodo);
+        window.SKLVgce.desenhar({ grade, ctx, h, dinheiro, curto, COR, parte, filtro, intervalo: [ ini, fim ], rotulo: rotuloPer(periodo),
+            eixo: (i, f, lista) => eixo(periodo, i, f, lista), linhas, barras, dataBr, hojeIso, fechar,
+            redesenhar: () => { if (ultimo && tela === "vgce") desenhar(ultimo); } });
+    }
+    function abrirTela(t) { abrir(); escolherTela(t); }
+
     function sair() { fechar(); ultimo = null; const b = $("painelAbrir"); if (b) b.hidden = true; }
 
-    window.SKLPainel = { iniciar, abrir, fechar, sair };
+    window.SKLPainel = { iniciar, abrir, abrirTela, fechar, sair };
 })();

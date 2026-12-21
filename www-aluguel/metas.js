@@ -59,6 +59,17 @@
             <label><span>Contrato com mais de um envolvido: como conta nas metas (padrão; cada contrato pode mudar)</span><select id="metasDivContrato">
               <option value="casa">Partes iguais só entre os corretores da casa (parceiro de fora não reduz)</option>
               <option value="todos">Partes iguais entre todos (o parceiro de fora conta como um)</option></select></label>
+            <span class="eyebrow">VGC EFETIVO (COMISSÃO RECEBIDA)</span>
+            <label><span>As metas e o adicional contam pelo</span><select id="metasBase">
+              <option value="gerado">VGC gerado: conta quando o negócio fecha</option>
+              <option value="efetivo">VGC efetivo: só a comissão já recebida</option></select></label>
+            <label><span>O VGC efetivo conta no mês</span><select id="metasVgceData">
+              <option value="recebimento">em que o dinheiro entrou (marcado como recebido)</option>
+              <option value="contrato">do contrato ou do fechamento, depois de recebido</option></select></label>
+            <label><span>Lembretes de comissão sem lançar ou vencida</span><select id="metasVgceAvisos">
+              <option value="true">Avisar no sino (uma vez por dia, quando houver)</option>
+              <option value="false">Não avisar</option></select></label>
+            <p class="muted-text">VGC efetivo = só a comissão marcada como "Recebido" (Financeiro). Negócio sem parcela de comissão lançada conta zero até lançarem e marcarem. Parcelada conta aos poucos, cada parcela recebida soma a sua parte.</p>
             <button id="metasSalvar" type="button" class="primary-button">Salvar</button>
             <div id="metasMsg" class="form-message" hidden></div>
           </form>`;
@@ -114,6 +125,7 @@
         const pessoas = dados.pessoas || [];
         const temMeta = dados.meta != null;
         const souCentral = central();
+        const efetivo = dados.config && dados.config.metas_base === "efetivo";
         const prox = atual.trimestre === 4 ? `1º trimestre de ${atual.ano + 1}` : `${atual.trimestre + 1}º trimestre`;
         art.innerHTML = `<div class="panel-heading metas-topo">
               <div><span class="eyebrow">METAS DA EQUIPE</span><h2>${souCentral || pessoas.length !== 1 ? "Metas do trimestre" : "Minha meta do trimestre"}</h2></div>
@@ -126,7 +138,7 @@
                 <span class="muted-text">Bateu a meta: +${h(pct(dados.config.adicional_meta))} no ${h(prox)} · super meta: +${h(pct(dados.config.adicional_super))}</span></div>`
               : `<p class="muted-text">Sem meta definida para o ${h(rotulo(atual.ano, atual.trimestre))}.${souCentral ? " Clique em \"Definir metas\"." : ""}</p>`}
             ${pessoas.length ? `<div class="table-panel"><table class="metas-tabela"><thead><tr>
-                <th>Corretor</th><th>VGC no trimestre</th>${temMeta ? "<th>Meta</th><th>Super meta</th><th>Conquistou</th>" : ""}<th>Adicional valendo agora</th>${souCentral ? "<th>Contratado em</th>" : ""}
+                <th>Corretor</th><th>${efetivo ? "VGC efetivo no trimestre" : "VGC no trimestre"}</th>${temMeta ? "<th>Meta</th><th>Super meta</th><th>Conquistou</th>" : ""}<th>Adicional valendo agora</th>${souCentral ? "<th>Contratado em</th>" : ""}
               </tr></thead><tbody>
               ${pessoas.map(p => `<tr>
                 <td><strong>${h(p.nome || "—")}</strong>${!p.usuario_id ? `<br><small class="muted-text">sem acesso ao app</small>` : ""}</td>
@@ -138,7 +150,7 @@
                 ${souCentral ? `<td>${p.usuario_id ? `<button type="button" class="row-button" data-contrato="${h(p.usuario_id)}">${p.contratado_em ? h(dataBR(p.contratado_em)) : "Informar"}</button>` : (p.contratado_em ? h(dataBR(p.contratado_em)) : "—")}</td>` : ""}
               </tr>`).join("")}
               </tbody></table></div>` : `<p class="muted-text">Nenhum corretor na equipe.</p>`}
-            <p class="muted-text metas-dica">VGC do corretor = a parte dele na comissão de cada negócio ganho no trimestre (comissão ÷ número de envolvidos, parceiro incluído). Negócio sem divisão conta inteiro para o corretor do negócio.</p>`;
+            <p class="muted-text metas-dica">VGC do corretor = a parte dele na comissão de cada negócio ganho no trimestre (comissão ÷ número de envolvidos, parceiro incluído). Negócio sem divisão conta inteiro para o corretor do negócio.${efetivo ? ` <b>Contando pelo VGC efetivo:</b> só a comissão já recebida, no mês ${dados.config.vgce_data === "contrato" ? "do contrato" : "em que o dinheiro entrou"} (muda em Editar metas).` : ""}</p>`;
         $("metasTrimestreSel").addEventListener("change", () => {
             const [ a, t ] = $("metasTrimestreSel").value.split("-").map(Number);
             atual = { ano: a, trimestre: t };
@@ -164,6 +176,9 @@
         $("metasAddSuper").value = String(dados.config.adicional_super).replace(".", ",");
         $("metasSemAdd").value = dados.config.sem_adicional_com_corretores;
         $("metasDivContrato").value = dados.config.divisao_contrato || "casa";
+        $("metasBase").value = dados.config.metas_base || "gerado";
+        $("metasVgceData").value = dados.config.vgce_data || "recebimento";
+        $("metasVgceAvisos").value = dados.config.vgce_avisos === false ? "false" : "true";
         $("metasMsg").hidden = true;
         $("metasDialog").showModal();
     }
@@ -173,7 +188,9 @@
         const r1 = await ctx.sb.rpc("metas_salvar", { p_carteira: cart, p_ano: a, p_trimestre: t, p_meta: numero($("metasMeta").value), p_super: numero($("metasSuper").value) });
         if (r1.error) { falha("metasMsg", r1.error); return; }
         const r2 = await ctx.sb.rpc("metas_configurar", { p_carteira: cart, p_config: {
-            adicional_meta: numero($("metasAddMeta").value), adicional_super: numero($("metasAddSuper").value), sem_adicional_com_corretores: $("metasSemAdd").value, divisao_contrato: $("metasDivContrato").value } });
+            adicional_meta: numero($("metasAddMeta").value), adicional_super: numero($("metasAddSuper").value), sem_adicional_com_corretores: $("metasSemAdd").value, divisao_contrato: $("metasDivContrato").value,
+            metas_base: $("metasBase").value, vgce_data: $("metasVgceData").value, vgce_avisos: $("metasVgceAvisos").value } });
+        if (window.SKLBi && window.SKLBi.limpar) window.SKLBi.limpar();
         if (r2.error) { falha("metasMsg", r2.error); return; }
         $("metasDialog").close();
         atual = { ano: a, trimestre: t };
