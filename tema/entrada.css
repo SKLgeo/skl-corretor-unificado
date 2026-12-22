@@ -1,0 +1,25 @@
+/* entrada do Unificado no visual novo (o desenho da tela de acesso vem de tema.css; aqui só o que é próprio desta tela) */
+html[data-visual=novo] .field-label{margin:0;font-size:14px}
+html[data-visual=novo] .field-label span:first-child{color:var(--muted);font-size:13px;font-weight:700}
+html[data-visual=novo] :is(.field-label input){background:var(--t-sup);color:var(--ink);border:1px solid var(--line);padding:12px 14px}
+html[data-visual=novo] #loginView .login-card>*{margin-top:0;margin-bottom:0}
+html[data-visual=novo] #loginView .login-card{display:grid;max-width:none}
+html[data-visual=novo] :is(.login-card,.chooser-card) p{color:var(--muted)}
+html[data-visual=novo] .text-button{color:var(--navy);font-weight:700;font-size:15px;text-decoration:none}
+html[data-visual=novo] .pw-toggle{background:var(--t-suave);color:var(--navy)}
+html[data-visual=novo] .form-message{border-radius:12px;margin:0}
+html[data-tema=noite] .form-message{background:#452927;color:#fea49a}html[data-tema=noite] .form-message.ok{background:#19392a;color:#86d2a0}
+html[data-visual=novo] .chooser-footer.login-footer{text-align:left}
+html[data-visual=novo] #chooserView{background:var(--t-arte-h) center/cover fixed;position:relative}
+html[data-visual=novo] #chooserView .chooser-brand img{height:auto;width:210px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+html[data-visual=novo] #chooserView .chooser-card{background:var(--t-sup);border-radius:24px;box-shadow:var(--shadow)}
+html[data-visual=novo] #chooserView h1{color:var(--ink);font-family:var(--fonte-t)}
+html[data-visual=novo] .chooser-option{background:var(--t-fundo);border:1px solid var(--line);border-radius:16px;padding:22px 18px}
+html[data-visual=novo] .chooser-option:hover{border-color:var(--navy);background:var(--t-suave)}
+html[data-visual=novo] .chooser-option-title{color:var(--ink)}
+html[data-visual=novo] #chooserView .chooser-footer{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);text-align:center}
+html[data-visual=novo] .install-box{border-color:var(--line);margin:0;padding-top:16px}
+html[data-visual=novo] .install-button{background:var(--t-sup);color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:13px}
+html[data-visual=novo] .install-dialog{background:var(--t-sup);color:var(--ink)}html[data-visual=novo] .install-dialog :is(h2,p){color:var(--ink)}
+@media(max-width:1000px){html[data-visual=novo] .chooser-footer.login-footer{text-align:center}html[data-visual=novo] #chooserView{background:var(--t-arte-v) center/cover}html[data-visual=novo] #loginView .login-card{max-width:600px}html[data-visual=novo] #chooserView .chooser-card{padding:26px 22px}}
+html[data-visual=novo] #chooserView .install-box{margin-top:20px}

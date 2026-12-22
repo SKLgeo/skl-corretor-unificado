@@ -4,6 +4,66 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://xigwlofqkmiibzbongkn.supabase.co wss://xigwlofqkmiibzbongkn.supabase.co https://viacep.com.br https://brasilapi.com.br; font-src 'self' data:;" />
+  <link rel="preload" as="script" href="marca.js" />
+  <link rel="preload" as="script" href="tema/tema.js" />
+  <link rel="preload" as="script" href="vendor/leaflet/leaflet.js" />
+  <link rel="preload" as="script" href="marca-dagua.js" />
+  <link rel="preload" as="script" href="vendor/supabase/supabase.js" />
+  <link rel="preload" as="script" href="tema/icones.js" />
+  <link rel="preload" as="script" href="zoom-foto.js" />
+  <link rel="preload" as="script" href="avisos.js" />
+  <link rel="preload" as="script" href="celular.js" />
+  <link rel="preload" as="script" href="agenda-contato.js" />
+  <link rel="preload" as="script" href="avatar.js" />
+  <link rel="preload" as="script" href="crm.js" />
+  <link rel="preload" as="script" href="crm-painel.js" />
+  <link rel="preload" as="script" href="mercado.js" />
+  <link rel="preload" as="script" href="baixar-fotos.js" />
+  <link rel="preload" as="script" href="corretor-ui.js" />
+  <link rel="preload" as="script" href="comissoes.js" />
+  <link rel="preload" as="script" href="divisao.js" />
+  <link rel="preload" as="script" href="metas.js" />
+  <link rel="preload" as="script" href="maquininha-ler.js" />
+  <link rel="preload" as="script" href="financeiro.js" />
+  <link rel="preload" as="script" href="fechamentos.js" />
+  <link rel="preload" as="script" href="comissao-contrato.js" />
+  <link rel="preload" as="script" href="financeiro-extra.js" />
+  <link rel="preload" as="script" href="fin-gestao.js" />
+  <link rel="preload" as="script" href="permissoes.js" />
+  <link rel="preload" as="script" href="periodo-fatias.js" />
+  <link rel="preload" as="script" href="bi-negocios.js" />
+  <link rel="preload" as="script" href="contrato-historico.js" />
+  <link rel="preload" as="script" href="fin-gestor.js" />
+  <link rel="preload" as="script" href="contrato-pdf.js" />
+  <link rel="preload" as="script" href="painel.js" />
+  <link rel="preload" as="script" href="vgc-efetivo.js" />
+  <link rel="preload" as="script" href="integracoes.js" />
+  <link rel="preload" as="script" href="portais-conectores.js" />
+  <link rel="preload" as="script" href="portais.js" />
+  <link rel="preload" as="script" href="kb/indice.js" />
+  <link rel="preload" as="script" href="tutoriais.js" />
+  <link rel="preload" as="script" href="rural.js" />
+  <link rel="preload" as="script" href="cep.js" />
+  <link rel="preload" as="script" href="coordenadas.js" />
+  <link rel="preload" as="script" href="perfis.js" />
+  <link rel="preload" as="script" href="documentos.js" />
+  <link rel="preload" as="script" href="crm-extras.js" />
+  <link rel="preload" as="script" href="dimob-motor.js" />
+  <link rel="preload" as="script" href="dimob-leiaute.js" />
+  <link rel="preload" as="script" href="fiscal.js" />
+  <link rel="preload" as="script" href="conciliacao.js" />
+  <link rel="preload" as="script" href="maquininha.js" />
+  <link rel="preload" as="script" href="portal-cliente.js" />
+  <link rel="preload" as="script" href="contabil.js" />
+  <link rel="preload" as="script" href="agenda-celular.js" />
+  <link rel="preload" as="script" href="funcoes-carteira.js" />
+  <link rel="preload" as="script" href="resumo-semanal.js" />
+  <link rel="preload" as="script" href="proposta.js" />
+  <link rel="preload" as="script" href="config-abas.js" />
+  <link rel="preload" as="script" href="pdf-documento.js" />
+  <link rel="preload" as="script" href="busca-sistema.js" />
+  <link rel="preload" as="script" href="links-cliente.js" />
+  <link rel="preload" as="script" href="app.js" />
   <title>SKL Gestão imobiliária</title>
   <meta name="theme-color" content="#06202f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,6 +73,8 @@
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="../assets/icons/icon-192.png" />
+  <script src="marca.js"></script>
+  <script src="tema/tema.js"></script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="avatar.css" />
@@ -28,6 +90,8 @@
   <link rel="stylesheet" href="tutoriais.css" />
   <link rel="stylesheet" href="links.css" />
   <link rel="stylesheet" href="celular.css" />
+  <link rel="stylesheet" href="tema/cores.css" />
+  <link rel="stylesheet" href="tema/tema.css" />
 </head>
 <body>
   <div id="bootView" class="boot-view"><img src="logo.png" alt="" /><span>Carregando…</span></div>
@@ -477,6 +541,7 @@
           <button type="button" class="fin-aba" data-fin-aba="contratos">Contratos</button>
           <button type="button" class="fin-aba" data-fin-aba="repasses">Repasses</button>
           <button type="button" class="fin-aba" data-fin-aba="extrato" data-fin-gerir hidden>🏦 Extrato do banco</button>
+          <button type="button" class="fin-aba" data-fin-aba="maquininha" data-fin-gerir hidden>💳 Maquininha</button>
           <button type="button" class="fin-aba" data-fin-aba="contabil" data-fin-gerir hidden>📒 Contabilidade</button>
           <button type="button" class="fin-aba" data-fin-aba="regua">Régua de cobrança <b id="finReguaBadge" class="nav-badge" hidden>0</b></button>
           <button type="button" class="fin-aba" data-fin-aba="encargos">Encargos <b id="finEncBadge" class="nav-badge" hidden>0</b></button>
@@ -498,6 +563,7 @@
         <div id="finLista" class="panel table-panel" hidden></div>
         <div id="finExtra" hidden></div>
         <div id="finConciliacao" class="conc" hidden></div>
+        <div id="finMaquininha" class="conc" hidden></div>
         <div id="finContabil" class="ctb" hidden></div>
         <div id="finFiscal" class="fiscal-no-financeiro" hidden>
           <div class="fin-abas fiscal-subabas" role="tablist">
@@ -1583,13 +1649,14 @@
       <p id="finPgInfo" class="muted-text"></p>
       <div class="fin-grade">
         <label><span>Pago em</span><input id="finPgData" type="date" /></label>
-        <label><span>Forma</span><select id="finPgForma"></select></label>
+        <label><span>Forma</span><select id="finPgFormaRec"></select></label>
         <label><span>Multa (R$)</span><input id="finPgMulta" inputmode="decimal" /></label>
         <label><span>Juros (R$)</span><input id="finPgJuros" inputmode="decimal" /></label>
         <label><span>Desconto (R$)</span><input id="finPgDesconto" inputmode="decimal" placeholder="0" /></label>
         <label><span>Valor recebido (R$)</span><input id="finPgValor" inputmode="decimal" /></label>
       </div>
       <div id="finPgPrevia" class="fin-previa"></div>
+      <div id="finPgDetalhes"></div>
       <label><span>Observação</span><input id="finPgObs" autocomplete="off" /></label>
       <p id="finPgMsg" class="form-message" hidden></p>
       <div class="dialog-actions"><button id="finPgSalvar" type="button" class="primary-button">Registrar pagamento</button></div>
@@ -1603,9 +1670,9 @@
 
   <div id="toast" class="toast" hidden></div>
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="marca.js"></script>
   <script src="marca-dagua.js"></script>
   <script src="vendor/supabase/supabase.js"></script>
+  <script src="tema/icones.js"></script>
   <script src="zoom-foto.js"></script>
   <script src="avisos.js"></script>
   <script src="celular.js"></script>
@@ -1619,6 +1686,7 @@
   <script src="comissoes.js"></script>
   <script src="divisao.js"></script>
   <script src="metas.js"></script>
+  <script src="maquininha-ler.js"></script>
   <script src="financeiro.js"></script>
   <script src="fechamentos.js"></script>
   <script src="comissao-contrato.js"></script>
@@ -1647,6 +1715,7 @@
   <script src="dimob-leiaute.js"></script>
   <script src="fiscal.js"></script>
   <script src="conciliacao.js"></script>
+  <script src="maquininha.js"></script>
   <script src="portal-cliente.js"></script>
   <script src="contabil.js"></script>
   <script src="agenda-celular.js"></script>

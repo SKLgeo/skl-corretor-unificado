@@ -58,7 +58,7 @@
     const MARCA = window.SKL_MARCA || {};
     const SUPABASE_URL = MARCA.supabase_url || "https://xigwlofqkmiibzbongkn.supabase.co";
     const SUPABASE_ANON_KEY = MARCA.supabase_anon_key || "sb_publishable_mqppAm9n79xl6rYafzXyNQ_mGVoX3Vd";
-    const APP_VERSION = "0.23.3";
+    const APP_VERSION = "0.25.0";
     const FOTOS_BUCKET = "fotos-construcoes";
     const CARTEIRA_ESCOLHIDA_KEY = "sklu_alugueis_carteira_escolhida";
     const CENTRO_PADRAO = [ -15.793889, -47.882778 ];
@@ -1071,6 +1071,7 @@
         if (window.SKLBusca) await seguro("busca no sistema", () => window.SKLBusca.iniciar({ ...contextoExtras(), showPage, abrirImovel: id => { const c = construcoes.get(id); if (c) openConstrucaoDialog(c); } }));
         if (window.SKLFiscal) await seguro("fiscal", () => window.SKLFiscal.iniciar(contextoFinanceiro()));
         if (window.SKLConciliacao) await seguro("extrato do banco", () => window.SKLConciliacao.iniciar(contextoFinanceiro()));
+        if (window.SKLMaquininha) await seguro("maquininha", () => window.SKLMaquininha.iniciar(contextoFinanceiro()));
         if (window.SKLContabil) await seguro("contabilidade", () => window.SKLContabil.iniciar(contextoFinanceiro()));
         const ctxExtras = contextoExtras();
         if (window.SKLAvisos) await seguro("avisos", () => window.SKLAvisos.iniciar({ ...ctxExtras, irPara: showPage,
@@ -1102,6 +1103,7 @@
         if (window.SKLPainel) window.SKLPainel.sair();
         if (window.SKLFiscal) window.SKLFiscal.sair();
         if (window.SKLConciliacao) window.SKLConciliacao.sair();
+        if (window.SKLMaquininha) window.SKLMaquininha.sair();
         if (window.SKLContabil) window.SKLContabil.sair();
         if (window.SKLModoCorretor) window.SKLModoCorretor.sair();
         if (window.SKLAvisos) window.SKLAvisos.sair();

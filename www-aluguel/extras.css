@@ -205,6 +205,7 @@ dialog.foto-lightbox{overflow:hidden}
 body.sem-repasses [data-fin-aba="repasses"],
 body.sem-portal #portalCliBox, body.sem-portal #portalPixPanel, body.sem-portal #portalPinPanel, body.sem-portal [data-portal],
 body.sem-extrato [data-fin-aba="extrato"],
+body.sem-maquininha [data-fin-aba="maquininha"],
 body.sem-contabil [data-fin-aba="contabil"],
 body.sem-agenda_celular #agendaCelularBtn, body.sem-agenda_celular #contaAgendaCelular,
 body.sem-portais .ext-int-portais{display:none!important}

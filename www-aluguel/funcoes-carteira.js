@@ -35,6 +35,8 @@
           texto: "Link pessoal para o inquilino e o proprietário verem contrato, cobranças com PIX, recibos, repasses e documentos, e abrirem chamado. Aparece na ficha do cliente." },
         { chave: "extrato", nome: "Baixa pelo extrato do banco",
           texto: "Aba \"Extrato do banco\" no Financeiro: lê o arquivo OFX ou CSV do banco e dá baixa nas cobranças pagas." },
+        { chave: "maquininha", nome: "Relatório da maquininha de cartão",
+          texto: "Aba \"Maquininha\" no Financeiro: lê o relatório de vendas (CSV ou Excel) que você baixa no portal da maquininha, dá baixa nas cobranças pagas no cartão, guarda taxa e valor líquido e reconhece o depósito da maquininha no extrato do banco." },
         { chave: "contabil", nome: "Contabilidade",
           texto: "Aba \"Contabilidade\" no Financeiro: receitas e despesas do período em planilha e PDF para o contador." },
         { chave: "agenda_celular", nome: "Agenda no celular",

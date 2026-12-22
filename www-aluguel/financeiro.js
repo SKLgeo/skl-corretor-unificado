@@ -7,7 +7,7 @@
     const $ = id => document.getElementById(id);
     const INDICES = { IPCA: "IPCA", IGPM: "IGP-M", INPC: "INPC", IVAR: "IVAR", nenhum: "Sem reajuste" };
     const GARANTIAS = { nenhuma: "Sem garantia", caucao: "Caução", fiador: "Fiador", seguro_fianca: "Seguro-fiança", titulo_capitalizacao: "Título de capitalização" };
-    const FORMAS = [ "PIX", "Boleto", "Transferência", "Dinheiro", "Cartão", "Depósito" ];
+    const FORMAS = [ "PIX", "Boleto", "Transferência", "Depósito", "Dinheiro", "Cartão de crédito", "Cartão de débito", "Cheque" ];
     const FILTROS = {
         cobrancas: { abertas: "Em aberto (todas)", atrasadas: "Em atraso", mes: "Vencem no mês", pagas: "Pagas no mês", canceladas: "Canceladas", todas: "Todas do mês" },
         contratos: { ativos: "Ativos e em andamento", locacao: "Locação (ativos)", venda: "Compra e venda (em andamento)", reajuste: "Reajuste em até 30 dias",
@@ -195,6 +195,7 @@
         // pagamento
         [ "finPgData", "finPgMulta", "finPgJuros", "finPgDesconto" ].forEach(id => $(id).addEventListener("input", () => previaPagamento(id === "finPgData")));
         $("finPgSalvar").addEventListener("click", registrarPagamento);
+        $("finPgFormaRec").addEventListener("change", () => window.SKLPagamento && window.SKLPagamento.mostrar($("finPgDetalhes"), $("finPgFormaRec").value));
         // impressão
         $("finImpFechar").addEventListener("click", () => {
             $("finImpressao").hidden = true;
@@ -223,7 +224,7 @@
         const f = FILTROS[aba] || (window.SKLFinExtra && window.SKLFinExtra.filtros[aba]);
         $("finFiltro").hidden = !f;
         if (f) $("finFiltro").innerHTML = Object.entries(f).map(([ v, t ]) => `<option value="${v}">${h(t)}</option>`).join("");
-        $("finBusca").hidden = aba === "resumo" || aba === "extrato" || aba === "contabil" || !!(window.SKLFinGestao && window.SKLFinGestao.temAba(aba));
+        $("finBusca").hidden = aba === "resumo" || aba === "extrato" || aba === "maquininha" || aba === "contabil" || !!(window.SKLFinGestao && window.SKLFinGestao.temAba(aba));
         $("finBusca").value = "";
         render();
     }
@@ -233,7 +234,8 @@
         // Comissões a receber, Despesas e Resultado ficam em fin-gestao.js
         const gestao = !!(window.SKLFinGestao && window.SKLFinGestao.temAba(aba));
         const fiscal = !!(window.SKLFiscal && window.SKLFiscal.temAba(aba)); // Fiscal · DIMOB fica em fiscal.js
-        const conc = !!(window.SKLConciliacao && window.SKLConciliacao.temAba(aba)); // Extrato do banco fica em conciliacao.js
+        const conc = !!(window.SKLConciliacao && window.SKLConciliacao.temAba(aba)) // Extrato do banco fica em conciliacao.js
+            || !!(window.SKLMaquininha && window.SKLMaquininha.temAba(aba)); // Maquininha fica em maquininha.js
         const contabil = !!(window.SKLContabil && window.SKLContabil.temAba(aba)); // Contabilidade fica em contabil.js
         const extra = !!(window.SKLFinExtra && window.SKLFinExtra.temAba(aba)) || gestao || fiscal || conc || contabil;
         $("finResumo").hidden = aba !== "resumo";
@@ -244,6 +246,7 @@
         if (window.SKLFinGestao) window.SKLFinGestao.render(aba);
         if (window.SKLFiscal) window.SKLFiscal.render(aba);
         if (window.SKLConciliacao) window.SKLConciliacao.render(aba);
+        if (window.SKLMaquininha) window.SKLMaquininha.render(aba);
         if (window.SKLContabil) window.SKLContabil.render(aba);
         if (gestao) $("finContagem").textContent = "";
         if (extra) return;
@@ -354,17 +357,49 @@
             <td data-r="Inquilino"><strong>${h(nomeCli(c.inquilino_id, c.inquilino_nome))}</strong><small class="fin-sub">Contrato nº ${h(c.numero || "—")}</small></td>
             <td data-r="Imóvel">${h(nomeImovelCt(c))}</td>
             <td data-r="Parcela">${b.tipo === "rescisao" ? "Rescisão" : h(b.parcela) + "ª"} · ${h(mesAno(b.competencia))}</td>
-            <td data-r="Valor">${h(dinheiro(b.status === "paga" ? b.valor_pago : b.valor_total))}${(b.itens || []).length ? `<small class="fin-sub">aluguel ${h(dinheiro(b.valor_aluguel))} + ${h(b.itens.map(i => i.descricao).join(", "))}</small>` : ""}${Number(b.multa) + Number(b.juros) > 0 ? `<small class="fin-sub">multa+juros ${h(dinheiro(Number(b.multa) + Number(b.juros)))}</small>` : ""}</td>
+            <td data-r="Valor">${h(dinheiro(b.status === "paga" ? b.valor_pago : b.valor_total))}${(b.itens || []).length ? `<small class="fin-sub">aluguel ${h(dinheiro(b.valor_aluguel))} + ${h(b.itens.map(i => i.descricao).join(", "))}</small>` : ""}${Number(b.multa) + Number(b.juros) > 0 ? `<small class="fin-sub">multa+juros ${h(dinheiro(Number(b.multa) + Number(b.juros)))}</small>` : ""}${b.status === "paga" ? detalhePagamento(b) : ""}</td>
             <td data-r="Situação">${situacaoCobranca(b)}</td>
             <td class="fin-acoes">${acoesCobranca(b)}</td></tr>`; }).join("")}
           </tbody></table>` : `<div class="empty-state">Nenhuma cobrança nesta seleção.</div>`;
         ligarAcoesCobranca($("finLista"));
+    }
+    function detalhePagamento(b) {
+        const r = window.SKLPagamento && b.pagamento_info ? window.SKLPagamento.resumo(b.pagamento_info) : "";
+        return `<small class="fin-sub">${h(b.forma_pagamento || "")}${r ? " · " + h(r) : ""}</small>`;
+    }
+    // detalhes do pagamento depois de baixado (banco, bandeira, NSU...): tudo opcional
+    function editarDetalhesPagamento(b) {
+        if (!b || !window.SKLPagamento) return;
+        const d = document.createElement("dialog");
+        d.className = "crm-dialog";
+        d.innerHTML = `<form method="dialog" class="dialog-card">
+            <button class="dialog-close" type="button" data-fechar>×</button>
+            <span class="eyebrow">PAGAMENTO RECEBIDO</span><h2>Detalhes do pagamento</h2>
+            <p class="muted-text">${h(dinheiro(b.valor_pago))} · pago em ${h(dataBr(b.pago_em))} · ${h(b.forma_pagamento || "")}</p>
+            <div data-det>${window.SKLPagamento.html(b.pagamento_info, { contaLivre: true })}</div>
+            <p class="form-message" data-msg hidden></p>
+            <div class="dialog-actions"><button type="button" class="primary-button" data-salvar>Salvar detalhes</button></div></form>`;
+        document.body.appendChild(d);
+        const box = d.querySelector("[data-det]");
+        const det = box.querySelector("details"); if (det) det.open = true;
+        window.SKLPagamento.mostrar(box, b.forma_pagamento || "");
+        const fechar = () => { d.close(); d.remove(); };
+        d.querySelector("[data-fechar]").addEventListener("click", fechar);
+        d.addEventListener("cancel", e => { e.preventDefault(); fechar(); });
+        d.querySelector("[data-salvar]").addEventListener("click", async () => {
+            const info = window.SKLPagamento.ler(box, b.forma_pagamento || "");
+            const { error } = await ctx.sb.rpc("fin_definir_info_pagamento", { p_cobranca: b.id, p_info: info });
+            if (error) { const m = d.querySelector("[data-msg]"); m.textContent = erro(error); m.hidden = false; return; }
+            fechar(); ctx.toast("Detalhes do pagamento guardados."); await carregar(true);
+        });
+        d.showModal();
     }
     function acoesCobranca(b) {
         const out = [];
         if (b.status === "aberta" && podeGerir()) out.push(`<button type="button" class="primary-button fin-mini" data-pg="${h(b.id)}">Receber</button>`);
         if (b.status === "aberta") out.push(botaoWhats(b));
         if (b.status === "paga") out.push(`<button type="button" class="secondary-button fin-mini" data-recibo="${h(b.id)}">Recibo</button>`);
+        if (b.status === "paga" && podeGerir()) out.push(`<button type="button" class="text-button" data-pgdet="${h(b.id)}">Detalhes</button>`);
         if (b.status === "paga" && podeGerir()) out.push(`<button type="button" class="text-button" data-estornar="${h(b.id)}">Estornar</button>`);
         if (b.status === "aberta" && podeGerir()) out.push(`<button type="button" class="text-button" data-cancelar="${h(b.id)}">Cancelar</button>`);
         if (b.status === "cancelada" && podeGerir()) out.push(`<button type="button" class="text-button" data-reabrir="${h(b.id)}">Reabrir</button>`);
@@ -374,6 +409,7 @@
         const achar = id => cobrancas.find(x => x.id === id);
         box.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", () => abrirPagamento(achar(b.dataset.pg))));
         box.querySelectorAll("[data-recibo]").forEach(b => b.addEventListener("click", () => recibo(achar(b.dataset.recibo))));
+        box.querySelectorAll("[data-pgdet]").forEach(b => b.addEventListener("click", () => editarDetalhesPagamento(achar(b.dataset.pgdet))));
         box.querySelectorAll("[data-estornar]").forEach(b => b.addEventListener("click", async () => {
             if (!window.confirm("Estornar este pagamento? A cobrança volta a ficar em aberto e o repasse pendente é apagado.")) return;
             await rpc("fin_estornar_pagamento", { p_cobranca: b.dataset.estornar }, "Pagamento estornado.");
@@ -405,7 +441,8 @@
           Vencimento ${h(dataBr(b.vencimento))} · aluguel ${h(dinheiro(b.valor_aluguel))}${(b.itens || []).map(i => ` + ${h(i.descricao)} ${h(dinheiro(i.valor))}`).join("")}`;
         $("finPgData").value = hojeIso();
         $("finPgDesconto").value = "";
-        $("finPgForma").innerHTML = FORMAS.map(f => `<option>${f}</option>`).join("");
+        $("finPgFormaRec").innerHTML = FORMAS.map(f => `<option>${f}</option>`).join("");
+        if (window.SKLPagamento) { $("finPgDetalhes").innerHTML = window.SKLPagamento.html(null, { contaLivre: true }); window.SKLPagamento.mostrar($("finPgDetalhes"), $("finPgFormaRec").value); }
         $("finPgObs").value = "";
         msg($("finPgMsg"), "");
         previaPagamento(true);
@@ -436,7 +473,7 @@
         const b = cobrancaAberta; if (!b) return;
         const dados = {
             pago_em: $("finPgData").value, multa: num($("finPgMulta").value) ?? 0, juros: num($("finPgJuros").value) ?? 0,
-            desconto: num($("finPgDesconto").value) ?? 0, valor_pago: num($("finPgValor").value), forma_pagamento: $("finPgForma").value,
+            desconto: num($("finPgDesconto").value) ?? 0, valor_pago: num($("finPgValor").value), forma_pagamento: $("finPgFormaRec").value,
             observacao: $("finPgObs").value.trim()
         };
         if (!dados.pago_em) { msg($("finPgMsg"), "Informe a data do pagamento."); return; }
@@ -444,6 +481,11 @@
         const { data, error } = await ctx.sb.rpc("fin_registrar_pagamento", { p_cobranca: b.id, p_dados: dados });
         $("finPgSalvar").disabled = false;
         if (error) { msg($("finPgMsg"), erro(error)); return; }
+        const info = window.SKLPagamento ? window.SKLPagamento.ler($("finPgDetalhes"), dados.forma_pagamento) : null;
+        if (info && Object.keys(info).length > 1) {
+            const r = await ctx.sb.rpc("fin_definir_info_pagamento", { p_cobranca: b.id, p_info: info });
+            if (r.error) ctx.toast("Pagamento registrado, mas os detalhes não foram guardados: " + erro(r.error));
+        }
         $("finPagamentoDialog").close();
         ctx.toast(`Pagamento registrado. Repasse de ${dinheiro(data.repasse.valor_liquido)} ao proprietário${data.comissoes ? ` e ${data.comissoes} comissão(ões) lançada(s)` : ""}.`);
         $("finPgValor").value = "";
@@ -1235,7 +1277,7 @@
           referente ao aluguel de <strong>${h(mesAno(b.competencia))}</strong> (${h(b.parcela)}ª parcela, contrato nº ${h(c.numero)}) do imóvel
           <strong>${h(nomeImovelCt(c))}</strong>${enderecoCt(c) ? `, ${h(enderecoCt(c))}` : ""}.</p>
           ${linhas(pares)}
-          <p class="fin-doc-rodape">Vencimento ${h(dataBr(b.vencimento))} · pago em ${h(dataBr(b.pago_em))}${b.forma_pagamento ? ` · ${h(b.forma_pagamento)}` : ""}</p>`));
+          <p class="fin-doc-rodape">Vencimento ${h(dataBr(b.vencimento))} · pago em ${h(dataBr(b.pago_em))}${b.forma_pagamento ? ` · ${h(b.forma_pagamento)}` : ""}${b.pagamento_info && window.SKLPagamento && window.SKLPagamento.resumo(b.pagamento_info, { publico: true }) ? ` · ${h(window.SKLPagamento.resumo(b.pagamento_info, { publico: true }))}` : ""}</p>`));
     }
     function demonstrativo(r) {
         if (!r) return;

@@ -1,0 +1,149 @@
+/* Visual novo — Dia (diamante) e Noite. As cores convertidas de cada tela vêm de cores.css (gerado). Aqui: paleta, letras e acabamento. */
+html[data-visual=novo]{--fonte:"Segoe UI Variable Text","Segoe UI Variable",-apple-system,"SF Pro Text",Roboto,"Segoe UI",Arial,sans-serif;--fonte-t:"Segoe UI Variable Display","Segoe UI Variable",-apple-system,"SF Pro Display",Roboto,"Segoe UI",Arial,sans-serif;--lapidado:linear-gradient(112deg,rgba(255,255,255,0) 46%,rgba(255,255,255,.24) 46.5%,rgba(255,255,255,.07) 68%,rgba(255,255,255,0) 68.5%)}
+html[data-tema=dia]{color-scheme:light;--navy:#1261d6;--navy-deep:#0d2140;--gold:#a87616;--cream:#eef4fc;--paper:#fff;--ink:#0d2140;--muted:#5b6d86;--line:#dbe5f1;--success:#12845a;--warning:#c98a12;--danger:#c23f38;--info:#4379b8;--shadow:0 18px 44px -16px rgba(26,79,158,.28);
+ --t-fundo:#f1f6fc;--t-sup:#fff;--t-suave:#e6f0fe;--t-btn:var(--lapidado),linear-gradient(135deg,#0d4fc0,#1f8bf0 60%,#45bdf5);--t-on:#fff;--t-lateral:linear-gradient(180deg,#fff,#e9f2fd);--t-lat-txt:#3d5170;--t-lat-on:var(--t-btn);--t-lat-ontxt:#fff;--t-sombra:0 1px 2px rgba(26,59,107,.07),0 14px 32px -16px rgba(26,79,158,.26)}
+html[data-tema=noite]{color-scheme:dark;--navy:#ecd096;--navy-deep:#e6edf7;--gold:#7db8ff;--cream:#111f36;--paper:#111f36;--ink:#eef3fa;--muted:#a3b3c9;--line:#22344f;--success:#5fd09b;--warning:#f0c063;--danger:#ff9a91;--info:#86b9ee;--shadow:0 20px 44px -18px #000;
+ --t-fundo:#0a1424;--t-sup:#111f36;--t-suave:#1b2d49;--t-btn:linear-gradient(135deg,#c79a4b,#f3dca6 52%,#d3a758);--t-on:#1d1503;--t-lateral:#070f1c;--t-lat-txt:#b4c2d6;--t-lat-on:linear-gradient(90deg,rgba(236,208,150,.19),rgba(236,208,150,.03));--t-lat-ontxt:#f3dca6;--t-sombra:inset 0 1px 0 rgba(255,255,255,.05),0 16px 34px -20px #000}
+
+/* ícones */
+.ico-c{font-style:normal;display:inline-flex;vertical-align:-.17em;line-height:1}
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico-c .ico-t{font-size:0!important;line-height:0!important;width:0!important;height:0!important;min-width:0!important;padding:0!important;margin:0!important;overflow:hidden;background:none!important;display:inline-block!important}
+.ico-ouro{color:#c8962a}.ico-prata{color:#8c9bb0}.ico-bronze{color:#b0713c}
+
+html[data-visual=novo] :where(body,button,input,select,textarea){font-family:var(--fonte)}
+html[data-visual=novo],html[data-visual=novo] body{background:var(--t-fundo);color:var(--ink)}
+html[data-visual=novo] :is(h1,h2,h3,h4,.empreendimento-option strong,.cadastro-info strong,.construcao-card-body h3,.dialog-card h2,.panel-heading h2,.form-panel h2,.topbar h1,.login-card h1,.hoje-topo h2,.conta-topo h2){font-family:var(--fonte-t);font-weight:700;letter-spacing:-.012em;color:var(--ink)}
+html[data-visual=novo] .eyebrow{letter-spacing:.07em;font-weight:700;color:var(--gold)}
+html[data-visual=novo] ::selection{background:var(--navy);color:var(--t-on)}
+html[data-visual=novo] :is(button,a,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+html[data-visual=novo] input[type=checkbox],html[data-visual=novo] input[type=radio]{accent-color:#1261d6}
+html[data-tema=noite] input[type=checkbox],html[data-tema=noite] input[type=radio]{accent-color:#ecd096}
+html[data-visual=novo] :is(input,select,textarea):focus{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 20%,transparent)}
+html[data-visual=novo] ::placeholder{color:var(--muted);opacity:.85}
+
+/* botões */
+html[data-visual=novo] .primary-button{background:var(--t-btn);color:var(--t-on);font-weight:700;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--navy) 80%,transparent)}
+html[data-visual=novo] .primary-button:hover{background:var(--t-btn);filter:brightness(1.07)}
+html[data-visual=novo] .primary-button:disabled{filter:grayscale(.7);opacity:.6;box-shadow:none}
+html[data-visual=novo] .secondary-button{background:var(--t-sup);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+html[data-visual=novo] .secondary-button:hover{background:var(--t-suave)}
+html[data-visual=novo] .segmentado button.ativo{background:var(--t-btn);color:var(--t-on)}
+
+/* barra lateral */
+html[data-visual=novo] .sidebar{background:var(--t-lateral);color:var(--t-lat-txt);border-right:1px solid var(--line)}
+html[data-visual=novo] .sidebar-brand{border-color:var(--line)}
+html[data-visual=novo] .sidebar-brand img{border-radius:12px}
+html[data-visual=novo] .sidebar-brand span{color:var(--muted);letter-spacing:.02em;margin-top:6px}
+html[data-visual=novo] .sidebar nav{gap:3px}
+html[data-visual=novo] .nav-button{color:var(--t-lat-txt);font-weight:600;padding:10px 12px;border-radius:12px}
+html[data-visual=novo] .nav-button:hover{background:var(--t-suave);color:var(--ink)}
+html[data-visual=novo] .nav-button.active{background:var(--t-lat-on);color:var(--t-lat-ontxt)}
+html[data-tema=dia] .nav-button.active{box-shadow:0 9px 18px -10px #1f8bf0}
+html[data-tema=noite] .nav-button.active{box-shadow:inset 2px 0 0 #ecd096;border-radius:0 12px 12px 0}
+html[data-visual=novo] .nav-button .nav-badge{background:#fdf0d2;color:#7c5200}
+html[data-tema=noite] .nav-button .nav-badge{background:#3b2f16;color:#f5cf83}
+html[data-visual=novo] .sidebar-user{border-color:var(--line);color:var(--ink)}
+html[data-visual=novo] .sidebar-user span{color:var(--muted)}
+html[data-visual=novo] .sidebar-user button{color:var(--navy)}
+
+/* topo e cartões */
+html[data-visual=novo] .topbar,html[data-visual=novo] body.modo-corretor .topbar{border-bottom:1px solid var(--line)}
+html[data-visual=novo] #appView .page{padding-top:18px}
+html[data-visual=novo] :is(.panel,.metric-card,.busca-painel,.construcao-card,.cadastro-item,.hoje-bloco,.conta-menu,.crm-resumo-item,.crm-agenda-item,.pg-cartao){box-shadow:var(--t-sombra);border:1px solid var(--line)}
+html[data-visual=novo] .metric-card{position:relative;padding-left:22px}
+html[data-visual=novo] .metric-card::before{content:"";position:absolute;right:18px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--m,var(--muted));box-shadow:0 0 0 5px color-mix(in srgb,var(--m,var(--muted)) 16%,transparent)}
+.metric-card.status-disponivel{--m:var(--success)}.metric-card.status-reservado{--m:var(--warning)}.metric-card.status-em_negociacao{--m:#8a68d6}.metric-card.status-alugado{--m:var(--danger)}.metric-card.status-indisponivel{--m:var(--info)}
+html[data-visual=novo] .metric-card>span{padding-right:16px;min-height:2.6em;display:flex;align-items:center}
+html[data-visual=novo] .metric-card strong{color:var(--ink);font-family:var(--fonte-t);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-visual=novo] .construcao-card{border-radius:18px;transition:transform .18s,box-shadow .18s}
+html[data-visual=novo] .construcao-card:hover{transform:translateY(-2px)}
+html[data-visual=novo] .construcao-card-photo{height:176px}
+html[data-visual=novo] :is(.construcao-card-valor,.preco-bloco strong){font-family:var(--fonte-t);letter-spacing:-.015em}
+html[data-visual=novo] .toast{background:#0d2140;color:#fff}
+html[data-tema=noite] .crm-card{background:color-mix(in srgb,var(--fundo,#fff) 11%,#111f36)}
+html[data-tema=noite] .crm-tab-cor{opacity:.85}
+html[data-tema=noite] .toast{background:#1b2d49;box-shadow:0 0 0 1px #2e4466,0 20px 40px #000}
+html[data-tema=noite] .card-estrelas,html[data-tema=noite] .qualidade-topo strong{color:#ecd096}
+html[data-tema=noite] .crm-btn-contato.whats{background:#1c8f4b;color:#fff}
+html[data-tema=noite] dialog::backdrop{background:rgba(2,7,14,.76)}
+html[data-tema=noite] .leaflet-tile-pane{filter:brightness(.82) saturate(.85)}
+html[data-tema=noite] .leaflet-container{background:#0e1a2e}
+html[data-tema=noite] :is(.leaflet-bar a,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-control-layers,.leaflet-control-attribution){background:#111f36;color:#eef3fa;border-color:#22344f}
+
+/* Painel */
+html[data-visual=novo] .pg-raiz{background:var(--t-fundo);padding:0;color:var(--ink)}
+html[data-visual=novo] .pg-moldura{background:var(--t-fundo);border-radius:0;box-shadow:none}
+html[data-visual=novo] .pg-lateral{background:var(--t-lateral);border-right:1px solid var(--line)}
+html[data-visual=novo] .pg-ico{color:var(--t-lat-txt)}
+html[data-visual=novo] .pg-ico:hover{background:var(--t-suave)}
+html[data-visual=novo] .pg-ico.ativo{background:var(--t-lat-on);color:var(--t-lat-ontxt)}
+html[data-visual=novo] :is(.pg-topo h1,.pg-cartao h2){color:var(--ink)}
+html[data-tema=noite] .pg-raiz svg line[stroke="#e3eef0"]{stroke:#22344f}
+html[data-tema=noite] .pg-raiz svg circle[stroke="#e6eef2"]{stroke:#22344f}
+html[data-tema=noite] .pg-raiz svg [stroke="#fff"]{stroke:#111f36}
+
+/* escolha Dia / Noite */
+html:not([data-visual=novo]) :is(.tema-botao,#temaPanel){display:none!important}
+.tema-botao{display:inline-flex!important;align-items:center;justify-content:center;width:42px;min-width:42px;height:42px;padding:0!important;font-size:18px}
+html[data-tema=dia] .tema-botao .ico-sol,html[data-tema=noite] .tema-botao .ico-lua{display:none}
+.tema-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tema-opcoes button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:8px 8px 11px;border-radius:14px;border:2px solid var(--line);background:var(--t-sup);color:var(--ink);font-weight:600;font-size:14px;min-width:0}
+.tema-opcoes button[aria-pressed=true]{border-color:var(--navy)}
+.tema-amostra{flex:0 0 100%;height:52px;border-radius:8px;background:linear-gradient(90deg,#1f8bf0 24%,#f1f6fc 24%)}
+.tema-amostra.noite{background:linear-gradient(90deg,#ecd096 24%,#0a1424 24%)}
+.tema-amostra.auto{background:linear-gradient(115deg,#f1f6fc 50%,#0a1424 50%)}
+@media(prefers-reduced-motion:reduce){html[data-visual=novo] .construcao-card{transition:none}}
+@media(max-width:780px){html[data-visual=novo] #appView .page{padding-top:12px}}
+html[data-visual=novo] dialog:focus,html[data-visual=novo] dialog:focus-visible,html[data-visual=novo] .dialog-card:focus-visible{outline:none}
+html[data-visual=novo] .row-button{background:var(--t-sup);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:600}
+html[data-visual=novo] .row-button:hover{background:var(--t-suave)}
+html[data-visual=novo] .avisos-botao .nav-badge{background:#c23f38;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px;text-align:center}
+html[data-visual=novo] .connection-area .secondary-button{white-space:nowrap}
+html[data-visual=novo] .cfg-abas{background:var(--t-fundo)}
+@media(min-width:1101px){html[data-visual=novo] .topbar>div:first-of-type{min-width:0;flex:1}html[data-visual=novo] .topbar h1{font-size:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:1500px) and (min-width:781px){html[data-visual=novo] #syncTime{display:none}}
+/* leitura (contraste conferido) */
+html[data-visual=novo] .skl-avatar .skl-avatar-ini{color:#fff}
+html[data-visual=novo] .crm-btn-contato.whats{background:#12804a;color:#fff}
+html[data-visual=novo] #cfgAbas .ativo small,html[data-visual=novo] [data-cfg-aba].ativo small{background:rgba(0,0,0,.16);color:var(--t-on)}
+html[data-tema=dia] .card-estrelas{color:#b97f10}
+html[data-visual=novo] :is(.crm-card-acao.sem,.perm-fixo){color:var(--muted)}
+html[data-visual=novo] .crm-agenda-meta .crm-pill{text-shadow:0 0 3px rgba(0,0,0,.55)}
+html[data-visual=novo] .conta-menu button>span.conta-perfil-chips{width:auto;height:auto;background:none;color:var(--muted);font-size:13px}
+
+/* tela de acesso: formulário à esquerda e a arte (residencial + comercial + agro) à direita; no celular a arte fica em cima */
+html[data-tema=dia]{--t-arte-h:url(entrada-dia-h.webp);--t-arte-v:url(entrada-dia-v.webp)}
+html[data-tema=noite]{--t-arte-h:url(entrada-noite-h.webp);--t-arte-v:url(entrada-noite-v.webp)}
+html[data-visual=novo] .boot-view{background:var(--t-fundo);color:var(--muted)}
+html[data-visual=novo] #loginView:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:26px;min-height:100vh;min-height:100dvh;padding:40px max(40px,3.2vw);width:max(440px,34vw);background:var(--t-sup);position:relative;z-index:0}
+html[data-visual=novo] #loginView::before{content:"";position:fixed;z-index:-1;inset:0 0 0 max(440px,34vw);background:var(--t-arte-h) 42% 60%/cover no-repeat}
+html[data-visual=novo] #loginView .login-brand{display:flex;justify-content:flex-start}
+html[data-visual=novo] #loginView .login-brand img{width:210px;border-radius:14px;filter:none}
+html[data-visual=novo] #loginView .login-card{background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:17px}
+html[data-visual=novo] #loginView .login-card[hidden]{display:none}
+html[data-visual=novo] #loginView .login-card h1{font-size:31px;line-height:1.15}
+html[data-visual=novo] #loginView input{min-height:50px;border-radius:13px;font-size:16px}
+html[data-visual=novo] #loginView .primary-button{min-height:52px;border-radius:13px;font-size:16px}
+html[data-visual=novo] #loginView .login-footer{position:static;margin:4px 0 0;color:var(--muted);letter-spacing:.05em}
+html[data-visual=novo] #carteiraPicker{background:var(--t-arte-h) center/cover}
+html[data-visual=novo] #carteiraPicker .login-card{background:var(--t-sup)}
+.tema-entrada{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:5;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.28)!important}
+#loginView[hidden] .tema-entrada{display:none!important}
+@media(max-width:1000px){
+ html[data-visual=novo] #loginView:not([hidden]){width:auto;padding:0;gap:0;justify-content:flex-start;background:var(--t-sup)}
+ html[data-visual=novo] #loginView::before{position:absolute;inset:0 0 auto 0;height:clamp(210px,38vh,470px);background:var(--t-arte-v) center 74%/cover no-repeat}
+ html[data-visual=novo] #loginView::after{content:"";order:-1;flex:none;height:calc(clamp(210px,38vh,470px) - 26px)}
+ html[data-visual=novo] #loginView .login-brand{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px}
+ html[data-visual=novo] #loginView .login-brand img{width:128px;border-radius:11px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+ html[data-visual=novo] #loginView .login-card{background:var(--t-sup);border-radius:26px 26px 0 0;padding:26px 22px 8px;width:100%;max-width:600px;margin:0 auto;gap:14px}
+ html[data-visual=novo] #loginView .login-card h1{font-size:26px}
+ html[data-visual=novo] #loginView .login-footer{text-align:center;padding:4px 16px 18px;font-size:10px}
+}
+
+/* selo da SKL no fim da entrada (link de cliente) */
+html[data-visual=novo] .skl-selo-entrada{position:static;transform:none;color:var(--muted);align-self:flex-start;margin-top:-12px}
+@media(max-width:1000px){html[data-visual=novo] .skl-selo-entrada{align-self:center;margin:-8px 0 20px}}
+@media(min-width:1101px) and (max-width:1500px){html[data-visual=novo] .topbar h1{font-size:24px}html[data-visual=novo] .connection-area{gap:8px}}
+/* título inteiro no topo: se faltar espaço, quem quebra a linha são os botões */
+@media(min-width:1101px){html[data-visual=novo] .topbar{height:auto;min-height:92px;padding:12px 0;gap:12px 18px}html[data-visual=novo] .topbar>div:first-of-type{flex:1 0 auto;min-width:max-content}html[data-visual=novo] .topbar h1{overflow:visible}html[data-visual=novo] .connection-area{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}}

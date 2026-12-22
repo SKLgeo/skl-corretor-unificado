@@ -4,6 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://xigwlofqkmiibzbongkn.supabase.co wss://xigwlofqkmiibzbongkn.supabase.co; font-src 'self' data:;" />
+  <link rel="preload" as="script" href="tema/marca.js" />
+  <link rel="preload" as="script" href="tema/tema.js" />
+  <link rel="preload" as="script" href="vendor/supabase/supabase.js" />
+  <link rel="preload" as="script" href="tema/icones.js" />
+  <link rel="preload" as="script" href="app.js" />
+  <link rel="preload" as="script" href="web.js" />
   <title>SKL Unificado</title>
   <meta name="theme-color" content="#06202f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,13 +19,17 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <script src="tema/marca.js"></script>
+  <script src="tema/tema.js"></script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="tema/tema.css" />
+  <link rel="stylesheet" href="tema/entrada.css" />
 </head>
 <body>
   <div id="bootView" class="boot-view"><img src="boot-logo.png" alt="" /><span>Carregando…</span></div>
   <section id="loginView" class="chooser-view" hidden>
-    <div class="chooser-brand"><img src="logo.png" alt="SKL Soluções Digitais" /></div>
-    <form id="loginForm" class="chooser-card">
+    <div class="chooser-brand login-brand"><img src="logo.png" alt="SKL Soluções Digitais" /></div>
+    <form id="loginForm" class="chooser-card login-card">
       <span class="eyebrow">SKL SOLUÇÕES DIGITAIS</span>
       <h1>Acesso ao sistema</h1>
       <p>Entre com sua conta autorizada para acessar a Gestão imobiliária.</p>
@@ -33,7 +43,7 @@
         <p class="install-hint"></p>
       </div>
     </form>
-    <form id="recoverForm" class="chooser-card" hidden>
+    <form id="recoverForm" class="chooser-card login-card" hidden>
       <span class="eyebrow">RECUPERAR SENHA</span>
       <h1>Esqueci minha senha</h1>
       <p>Informe o e-mail da sua conta. Vamos enviar um link para você definir uma senha nova.</p>
@@ -42,7 +52,7 @@
       <button id="backFromRecoverButton" class="text-button" type="button">Voltar ao login</button>
       <div id="recoverMessage" class="form-message" hidden></div>
     </form>
-    <form id="recoverNewPasswordForm" class="chooser-card" hidden>
+    <form id="recoverNewPasswordForm" class="chooser-card login-card" hidden>
       <span class="eyebrow">NOVA SENHA</span>
       <h1>Defina sua nova senha</h1>
       <p>Você veio pelo link de recuperação. Escolha uma senha nova (mínimo 6 caracteres).</p>
@@ -51,7 +61,7 @@
       <button id="recoverNewPasswordButton" class="primary-button full-width" type="submit">Salvar nova senha</button>
       <div id="recoverNewPasswordMessage" class="form-message" hidden></div>
     </form>
-    <p class="chooser-footer">SKL SOLUÇÕES DIGITAIS <span class="appVersionText"></span></p>
+    <p class="chooser-footer login-footer">SKL SOLUÇÕES DIGITAIS <span class="appVersionText"></span></p>
   </section>
 
   <section id="chooserView" class="chooser-view" hidden>
@@ -80,6 +90,7 @@
   </section>
 
   <script src="vendor/supabase/supabase.js"></script>
+  <script src="tema/icones.js"></script>
   <dialog id="installDialog" class="install-dialog">
     <h2>Instalar o aplicativo</h2>
     <p id="installInstructions"></p>

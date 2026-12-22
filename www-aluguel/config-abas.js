@@ -14,7 +14,7 @@
         [ "outros", "⋯ Outros" ]
     ];
     const POR_ID = {
-        aparenciaPanel: "conta", passwordForm: "conta",
+        temaPanel: "conta", aparenciaPanel: "conta", passwordForm: "conta",
         funcoesCarteiraPanel: "imobiliaria", resumoSemanalPanel: "imobiliaria", permissoesPanel: "imobiliaria",
         settingsCadastroPanel: "imoveis",
         crmConfigPanel: "crm", crmMotivosPanel: "crm", crmFaixasPanel: "crm", crmRoletaPanel: "crm",

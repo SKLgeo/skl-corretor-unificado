@@ -1083,7 +1083,7 @@
     }
 
     // ---------- PDF ----------
-    const corVar = (nome, padrao) => (getComputedStyle(document.documentElement).getPropertyValue(nome) || "").trim() || padrao;
+    const corVar = (nome, padrao) => ((window.SKLTema ? SKLTema.corOriginal(nome) : getComputedStyle(document.documentElement).getPropertyValue(nome)) || "").trim() || padrao;
     let logoUrl = null;
     function descobrirLogo() {
         if (logoUrl) return Promise.resolve(logoUrl);

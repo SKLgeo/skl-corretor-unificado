@@ -232,9 +232,26 @@
         });
         analise = casar(arquivo.lancamentos, cobrancas, new Set((ru.data || []).map(r => r.chave)));
         analise.cobrancas = cobrancas;
+        await marcarDepositos();
         desenhar();
     }
 
+    // crédito sem cobrança que bate com a soma dos líquidos previstos da maquininha (aba Maquininha) = depósito da maquininha
+    async function marcarDepositos() {
+        if (!window.SKLMaquininhaLer || !analise) return;
+        const sem = analise.itens.filter(x => x.situacao === "sem");
+        if (!sem.length) return;
+        const menor = sem.map(x => x.t.data).sort()[0];
+        const d0 = new Date(menor + "T12:00:00"); d0.setDate(d0.getDate() - 400);
+        const { data, error } = await ctx.sb.from("fin_maquininha_vendas").select("id, recebimentos").eq("carteira_id", ctx.carteiraId())
+            .neq("situacao", "ignorada").gte("data", d0.toISOString().slice(0, 10)).limit(5000);
+        if (error || !data) return;
+        const recs = [];
+        data.forEach(v => (v.recebimentos || []).forEach((r, idx) => { if (!r.depositado_em) recs.push({ venda_id: v.id, idx, data: r.data, valor: Number(r.valor) }); }));
+        if (!recs.length) return;
+        const achados = window.SKLMaquininhaLer.acharDepositos(sem.map(x => ({ chave: x.t.chave, data: x.t.data, valor: x.t.valor })), recs);
+        sem.forEach(x => { const a = achados.get(x.t.chave); if (a) { x.situacao = "maquininha"; x.deposito = a; } });
+    }
     function rotuloCobranca(b) {
         return `${b._inquilino || "Inquilino"} · ${mesAno(b.competencia)} · venc. ${dataBr(b.vencimento)} · ${dinheiro(b.valor_total)}`;
     }
@@ -262,6 +279,7 @@
               <span class="conc-chip ok">✔ ${n("encontrada")} encontrados</span>
               <span class="conc-chip esc">? ${n("escolher")} para escolher</span>
               <span class="conc-chip sem">${n("sem")} sem cobrança</span>
+              ${n("maquininha") ? `<span class="conc-chip maq">💳 ${n("maquininha")} depósito(s) da maquininha</span>` : ""}
               ${n("usado") ? `<span class="conc-chip usado">${n("usado")} já usados antes</span>` : ""}
               ${analise.debitos ? `<span class="muted-text">${analise.debitos} saídas ignoradas</span>` : ""}
             </div>
@@ -272,12 +290,24 @@
             </div>
           </section>`;
         box.querySelectorAll("[data-conc-sel]").forEach(s => s.addEventListener("change", () => trocarEscolha(Number(s.dataset.concSel), s.value)));
-        box.querySelectorAll("[data-conc-ok]").forEach(c => c.addEventListener("change", contar));
+        box.querySelectorAll("[data-conc-ok], [data-conc-maq]").forEach(c => c.addEventListener("change", contar));
         $("concConfirmar").addEventListener("click", confirmar);
         contar();
     }
     function itemHtml(x, i) {
         const t = x.t, p = x.escolha;
+        if (x.situacao === "maquininha") {
+            const dias = [ ...new Set(x.deposito.map(r => dataBr(r.data))) ].join(", ");
+            return `<div class="conc-item conc-maquininha">
+              <div class="conc-linha">
+                <div class="conc-banco"><strong>${dinheiro(t.valor)}</strong><small>${dataBr(t.data)}</small></div>
+                <div class="conc-desc">${h(t.descricao || "(sem histórico)")}</div>
+                <span class="conc-chip maq">💳 Depósito da maquininha</span>
+              </div>
+              <div class="conc-linha conc-escolha"><label class="conc-marcar"><input type="checkbox" data-conc-maq="${i}" checked /> Marcar como depositado</label>
+                <span class="muted-text">${x.deposito.length} recebimento(s) previsto(s) para ${h(dias)} somam ${dinheiro(x.deposito.reduce((s, r) => s + Number(r.valor), 0))}</span></div>
+            </div>`;
+        }
         const selo = { encontrada: `<span class="conc-chip ok">✔ Encontrada</span>`, escolher: `<span class="conc-chip esc">? Escolha a cobrança</span>`,
             sem: `<span class="conc-chip sem">Sem cobrança</span>`, usado: `<span class="conc-chip usado">Já usada antes</span>`, ignorar: `<span class="conc-chip sem">Não é aluguel</span>` }[x.situacao];
         const outras = analise.cobrancas.filter(b => !x.opcoes.some(o => o.cobranca.id === b.id));
@@ -325,27 +355,41 @@
         return analise.itens.map((x, i) => ({ x, ok: !!document.querySelector(`[data-conc-ok="${i}"]`)?.checked }))
             .filter(({ x, ok }) => (x.escolha && ok) || x.situacao === "ignorar");
     }
+    function maqSelecionados() {
+        return analise.itens.filter((x, i) => x.situacao === "maquininha" && document.querySelector(`[data-conc-maq="${i}"]`)?.checked);
+    }
     function contar() {
-        const s = selecionados();
+        const s = selecionados(), mq = maqSelecionados();
         const b = s.filter(({ x }) => x.situacao !== "ignorar");
         const total = b.reduce((t, { x }) => t + x.t.valor, 0);
         $("concContagem").textContent = b.length ? `${b.length} baixa(s) · ${dinheiro(total)}` + (s.length > b.length ? ` · ${s.length - b.length} marcada(s) como "não é aluguel"` : "")
             : (s.length ? `${s.length} marcada(s) como "não é aluguel"` : "Nada marcado.");
-        $("concConfirmar").disabled = !s.length;
+        if (mq.length) $("concContagem").textContent += ` · ${mq.length} depósito(s) da maquininha`;
+        $("concConfirmar").disabled = !s.length && !mq.length;
         $("concConfirmar").textContent = b.length ? `Confirmar ${b.length} baixa(s)` : "Confirmar";
     }
     async function confirmar() {
-        const s = selecionados();
-        if (!s.length) return;
+        const s = selecionados(), mq = maqSelecionados();
+        if (!s.length && !mq.length) return;
         const itens = s.map(({ x }) => x.situacao === "ignorar"
             ? { chave: x.t.chave, data: x.t.data, valor: x.t.valor, descricao: x.t.descricao, acao: "ignorar" }
             : { chave: x.t.chave, data: x.t.data, valor: x.t.valor, descricao: x.t.descricao, acao: "baixar", cobranca_id: x.escolha.cobranca.id,
                 sem_encargos: x.escolha.valor === "sem_encargos" });
         const bt = $("concConfirmar");
         bt.disabled = true; bt.textContent = "Dando baixa…";
-        const { data, error } = await ctx.sb.rpc("fin_conciliar_extrato", { p_carteira: ctx.carteiraId(), p_arquivo: arquivo.nome, p_itens: itens });
-        if (error) { ctx.toast(erro(error)); bt.disabled = false; contar(); return; }
         const partes = [];
+        if (mq.length) {
+            const r = await ctx.sb.rpc("fin_maquininha_depositos", { p_carteira: ctx.carteiraId(), p_arquivo: arquivo.nome,
+                p_itens: mq.map(x => ({ chave: x.t.chave, data: x.t.data, valor: x.t.valor, descricao: x.t.descricao, recebimentos: x.deposito.map(r => ({ venda_id: r.venda_id, idx: r.idx })) })) });
+            if (r.error) { ctx.toast(erro(r.error)); bt.disabled = false; contar(); return; }
+            if (r.data.feitos) partes.push(`${r.data.feitos} depósito(s) da maquininha conferido(s)`);
+        }
+        let data = { baixadas: 0, ignoradas: 0, repetidas: 0, erros: [] };
+        if (itens.length) {
+            const r = await ctx.sb.rpc("fin_conciliar_extrato", { p_carteira: ctx.carteiraId(), p_arquivo: arquivo.nome, p_itens: itens });
+            if (r.error) { ctx.toast(erro(r.error)); bt.disabled = false; contar(); return; }
+            data = r.data;
+        }
         if (data.baixadas) partes.push(`${data.baixadas} baixa(s) feita(s)`);
         if (data.ignoradas) partes.push(`${data.ignoradas} marcada(s) como "não é aluguel"`);
         if (data.repetidas) partes.push(`${data.repetidas} já tinha(m) sido usada(s)`);
@@ -367,7 +411,7 @@
             <div class="conc-linha">
               <div class="conc-banco"><strong>${dinheiro(l.valor)}</strong><small>${dataBr(l.data)}</small></div>
               <div class="conc-desc">${h(l.descricao || "")}<small>${h(l.arquivo || "")} · ${dataBr(l.importado_em)}</small></div>
-              ${l.situacao === "baixado" ? `<span class="conc-chip ok">Baixado</span>` : `<span class="conc-chip sem">Não é aluguel</span>
+              ${l.situacao === "baixado" ? `<span class="conc-chip ok">Baixado</span>` : l.situacao === "maquininha" ? `<span class="conc-chip maq">💳 Depósito da maquininha</span>` : `<span class="conc-chip sem">Não é aluguel</span>
                 <button type="button" class="text-button" data-conc-desfazer="${h(l.id)}">Desfazer</button>`}
             </div></div>`).join("")}</div>
             <p class="muted-text">Para desfazer uma baixa, estorne o pagamento em Cobranças: a linha do extrato volta a poder ser usada.</p>`

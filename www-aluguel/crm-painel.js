@@ -492,7 +492,7 @@
         const agora = new Date();
         const emitido = agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         const logo = await logoDocumento();
-        const css = (v, p) => (getComputedStyle(document.documentElement).getPropertyValue(v) || "").trim() || p;
+        const css = (v, p) => ((window.SKLTema ? SKLTema.corOriginal(v) : getComputedStyle(document.documentElement).getPropertyValue(v)) || "").trim() || p;
         const cor1 = css("--navy", "#0a2a4a"), cor2 = css("--gold", "#c9962c");
         const esc = t => String(t).replace(/["\\]/g, "");
 

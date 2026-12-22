@@ -365,6 +365,20 @@ dialog.ct-pdf-dialog{width:min(720px,calc(100% - 20px))}
 @media screen and (max-width:780px){.ct-ass-grade{grid-template-columns:1fr}}
 .ct-pdf-checks label,.gs-checks label{display:flex!important;grid-template-columns:none;gap:8px;align-items:center;justify-content:flex-start;text-align:left;font-weight:600}
 .ct-pdf-checks input[type=checkbox],.gs-checks input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;padding:0}
+
+/* Relatório da maquininha (maquininha.js) e detalhes do pagamento (maquininha-ler.js) */
+.conc-chip.maq{background:#efe9fb;color:#5b3fb5}
+.conc-item.conc-maquininha{border-left:4px solid #7a5af0}
+.maq-totais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.maq-totais div{background:#f5f8fa;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
+.maq-totais span{font-size:12px;color:#6b7c85}.maq-totais strong{font-size:17px}
+.maq-dica{margin-top:10px}.maq-dica summary{cursor:pointer;font-weight:700}.maq-dica ul{margin:6px 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.pag-det{margin:4px 0 10px;border:1px dashed #cdd8df;border-radius:10px;padding:6px 10px}
+.pag-det summary{cursor:pointer;font-weight:700;font-size:14px}.pag-det summary small{font-weight:400;color:#6b7c85}
+.pag-det-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.pag-det-grade label{display:grid;gap:3px;font-size:13px}
+.pag-det-grade[hidden],.pag-det-dica[hidden],.pag-det [data-pag-so][hidden]{display:none!important}
+.pag-det-dica{margin:8px 0 2px;color:#6b7c85;font-size:13px}
 /* 15/12/2026: Resultado — possíveis negócios contados duas vezes (negócio do CRM + contrato à parte) */
 .fg-duplicados{border-left:4px solid #e0a000;margin:12px 0}
 .fg-duplicados h3{margin:0 0 6px}
