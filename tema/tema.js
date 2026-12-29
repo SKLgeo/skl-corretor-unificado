@@ -33,30 +33,34 @@
     const SOL = '<svg class="ico ico-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
     const LUA = '<svg class="ico ico-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>';
     function montar() {
-        new MutationObserver(() => {
-            const d = /(^|\s)(fin-imprimindo|ind-imprimindo|imprimindo-fiscal)(\s|$)/.test(document.body.className);
+        const ver = () => {
+            const rel = document.getElementById("rm-overlay"); // pré-visualização dos relatórios de Vendas
+            if (rel && !rel.dataset.temaVe) { rel.dataset.temaVe = "1"; new MutationObserver(ver).observe(rel, { attributes: true, attributeFilter: [ "class" ] }); }
+            const d = !!(rel && rel.classList.contains("aberto")) || /(^|\s)(fin-imprimindo|ind-imprimindo|imprimindo-fiscal)(\s|$)/.test(document.body.className);
             if (d !== documento) { documento = d; aplicar(); }
-        }).observe(document.body, { attributes: true, attributeFilter: [ "class" ] });
-        const login = document.getElementById("loginView");
+        };
+        new MutationObserver(ver).observe(document.body, { attributes: true, attributeFilter: [ "class" ], childList: true });
+        const login = document.getElementById("loginView") || document.getElementById("authView");
         const escolha = document.getElementById("chooserView"); // entrada do Unificado: escolha de linha
-        for (const area of [ document.querySelector(".connection-area"), login, escolha ]) {
+        for (const area of [ document.querySelector(".connection-area") || document.querySelector(".header-actions"), login, escolha ]) {
             if (!area) continue;
             const b = document.createElement("button");
-            b.type = "button"; b.className = "secondary-button tema-botao" + (area === login || area === escolha ? " tema-entrada" : ""); b.dataset.temaBotao = "1"; b.innerHTML = SOL + LUA;
+            b.type = "button"; b.className = (area.matches(".header-actions") ? "header-button" : "secondary-button") + " tema-botao" + (area === login || area === escolha ? " tema-entrada" : ""); b.dataset.temaBotao = "1"; b.innerHTML = SOL + LUA;
             b.addEventListener("click", () => definir(atual() === "noite" ? "dia" : "noite"));
             area.insertBefore(b, area === login || area === escolha ? null : area.firstChild);
         }
-        const grade = document.querySelector("#page-settings .settings-grid");
-        if (grade) {
-            const p = document.createElement("div");
-            p.id = "temaPanel"; p.className = "panel form-panel";
+        // Configurações da Central; no corretor de Vendas, a janela "Minha conta" (lotes e prédio)
+        for (const grade of document.querySelectorAll("#page-settings .settings-grid, #accountDialog .dialog-body, #vtAccountDialog .dialog-body, #commercialDialog .dialog-body")) {
+            const conta = !grade.matches(".settings-grid"), p = document.createElement(conta ? "section" : "div");
+            if (!conta) p.id = "temaPanel"; p.className = conta ? "admin-card tema-cartao" : "panel form-panel";
             p.innerHTML = `<span class="eyebrow">APARÊNCIA</span><h2>Dia ou Noite</h2><p>Escolha como a tela aparece neste aparelho. Documentos e impressões saem sempre claros.</p>
                 <div class="tema-opcoes" role="group" aria-label="Aparência">
                   <button type="button" data-tema-op="dia"><i class="tema-amostra dia"></i>${SOL}Dia</button>
                   <button type="button" data-tema-op="noite"><i class="tema-amostra noite"></i>${LUA}Noite</button>
                   <button type="button" data-tema-op="auto"><i class="tema-amostra auto"></i>Automático</button></div>`;
             p.addEventListener("click", e => { const b = e.target.closest("[data-tema-op]"); if (b) definir(b.dataset.temaOp); });
-            grade.insertBefore(p, grade.firstChild);
+            const depois = conta && grade.querySelector("section"); // na conta, logo depois da foto
+            if (depois) depois.after(p); else grade.insertBefore(p, conta ? null : grade.firstChild);
         }
         aplicar();
     }

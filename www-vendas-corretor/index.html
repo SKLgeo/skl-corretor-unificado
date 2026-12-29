@@ -9,12 +9,32 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="SKL Corretor" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://xigwlofqkmiibzbongkn.supabase.co wss://xigwlofqkmiibzbongkn.supabase.co; font-src 'self' data:;" />
-    <title>SKL Corretores Demo</title>
+    <link rel="preload" as="script" href="../tema/marca-vendas.js" />
+  <link rel="preload" as="script" href="../tema/tema.js" />
+  <link rel="preload" as="script" href="vendor/leaflet/leaflet.js" />
+  <link rel="preload" as="script" href="vendor/supabase/supabase.js" />
+  <link rel="preload" as="script" href="vendor/three/three.min.js" />
+  <link rel="preload" as="script" href="vendor/three/OrbitControls.js" />
+  <link rel="preload" as="script" href="vendor/three/mapa3d.js" />
+  <link rel="preload" as="script" href="data/lotes.js" />
+  <link rel="preload" as="script" href="data/status-config.js" />
+  <link rel="preload" as="script" href="app.js" />
+  <link rel="preload" as="script" href="vertical.js" />
+  <link rel="preload" as="script" href="simulador.js" />
+  <link rel="preload" as="script" href="avatar.js" />
+  <link rel="preload" as="script" href="online.js" />
+  <link rel="preload" as="script" href="../tema/icones.js" />
+  <title>SKL Corretores Demo</title>
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="avatar.css" />
+    <script src="../tema/marca-vendas.js"></script>
+    <script src="../tema/tema.js"></script>
+    <link rel="stylesheet" href="tema/cores.css" />
+    <link rel="stylesheet" href="../tema/tema.css" />
+    <link rel="stylesheet" href="../tema/corretor.css" />
   </head>
   <body>
     <div class="demo-ribbon">DEMONSTRAÇÃO SKL • dados comerciais simulados</div>
@@ -501,5 +521,6 @@
     <script src="avatar.js"></script>
     <script src="online.js"></script>
       <script src="../trocar-linha.js" defer></script>
-  </body>
+      <script src="../tema/icones.js"></script>
+</body>
 </html>

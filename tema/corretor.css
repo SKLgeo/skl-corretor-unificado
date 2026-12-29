@@ -1,0 +1,68 @@
+html[data-visual=novo] #authView:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:26px;min-height:100vh;min-height:100dvh;padding:40px max(40px,3.2vw);width:max(440px,34vw);background:var(--t-sup);position:relative;z-index:0}
+html[data-visual=novo] #authView::before{content:"";position:fixed;z-index:-1;inset:0 0 0 max(440px,34vw);background:var(--t-arte-h) 42% 60%/cover no-repeat}
+html[data-visual=novo] #authView .auth-brand{display:flex;justify-content:flex-start}
+html[data-visual=novo] #authView .auth-brand img{width:210px;border-radius:14px;filter:none}
+html[data-visual=novo] #authView .auth-card{background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:17px}
+html[data-visual=novo] #authView .auth-card[hidden]{display:none}
+html[data-visual=novo] #authView .auth-card h1{font-size:31px;line-height:1.15}
+html[data-visual=novo] #authView input{min-height:50px;border-radius:13px;font-size:16px}
+html[data-visual=novo] #authView .primary-button{min-height:52px;border-radius:13px;font-size:16px}
+html[data-visual=novo] #authView .auth-footer{position:static;margin:4px 0 0;color:var(--muted);letter-spacing:.05em}
+html[data-visual=novo] #carteiraPicker{background:var(--t-arte-h) center/cover}
+html[data-visual=novo] #carteiraPicker .auth-card{background:var(--t-sup)}
+.tema-entrada{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:5;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.28)!important}
+#authView[hidden] .tema-entrada{display:none!important}
+@media(max-width:1000px){
+ html[data-visual=novo] #authView:not([hidden]){width:auto;padding:0;gap:0;justify-content:flex-start;background:var(--t-sup)}
+ html[data-visual=novo] #authView::before{position:absolute;inset:0 0 auto 0;height:clamp(210px,38vh,470px);background:var(--t-arte-v) center 74%/cover no-repeat}
+ html[data-visual=novo] #authView::after{content:"";order:-1;flex:none;height:calc(clamp(210px,38vh,470px) - 26px)}
+ html[data-visual=novo] #authView .auth-brand{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px}
+ html[data-visual=novo] #authView .auth-brand img{width:128px;border-radius:11px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+ html[data-visual=novo] #authView .auth-card{background:var(--t-sup);border-radius:26px 26px 0 0;padding:26px 22px 8px;width:100%;max-width:600px;margin:0 auto;gap:14px}
+ html[data-visual=novo] #authView .auth-card h1{font-size:26px}
+ html[data-visual=novo] #authView .auth-footer{text-align:center;padding:4px 16px 18px;font-size:10px}
+}
+
+/* Tela do corretor de Vendas (mapa de lotes e prédio) no visual novo */
+html[data-tema=dia]{--navy-soft:#1f7fe0;--sand:#a87616;--sand-soft:#e6f0fe;--white:#fff}
+html[data-tema=noite]{--navy-soft:#f3dca6;--sand:#7db8ff;--sand-soft:#1b2d49;--white:#fff}
+html[data-visual=novo] body{background:var(--t-fundo)}
+html[data-visual=novo] .app-header{background:linear-gradient(100deg,#0b2f78,#1261d6 62%,#1f8bf0);color:#fff;box-shadow:0 10px 26px -12px rgba(13,79,192,.6)}
+html[data-tema=noite] .app-header{background:#070f1c;box-shadow:0 1px 0 #22344f}
+html[data-visual=novo] .brand img{filter:none;border-radius:10px}
+html[data-visual=novo] .brand strong{font-family:var(--fonte-t);font-weight:700;letter-spacing:.02em}
+html[data-visual=novo] .header-button{color:#fff}
+html[data-visual=novo] .header-button:first-child span:first-child{color:inherit}
+html[data-tema=noite] .header-button{background:#111f36;border-color:#22344f;color:#ecd096}
+html[data-visual=novo] :is(.auth-card h1,.picker-card h1,.vt-map-title,.unit-title-row-v2 h1,.unit-price-v2,.search-heading h1,.lot-title-row h2){font-family:var(--fonte-t);font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+html[data-visual=novo] :is(.search-toggle-button,.request-button,.unit-action-primary){background:var(--t-btn);color:var(--t-on)}
+html[data-visual=novo] :is(.unit-action-primary strong,.unit-action-primary small,.unit-action-primary .unit-action-icon){color:var(--t-on)}
+html[data-visual=novo] .share-card-button{background:var(--t-suave);color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-visual=novo] :is(.map-button:not(.gps-ligado):not(.gps-seguindo)){background:var(--t-sup);color:var(--navy);box-shadow:0 8px 22px -6px rgba(0,0,0,.4)}
+html[data-visual=novo] :is(.search-card,.lot-card,.map-legend){background:color-mix(in srgb,var(--t-sup) 97%,transparent);border-color:var(--line);color:var(--ink)}
+html[data-visual=novo] :is(.metrics-grid div){background:var(--t-suave)}
+html[data-visual=novo] :is(.vt-filter,.vt-map-frame,.unit-specs-card,.unit-action-btn:not(.unit-action-primary),.admin-card,.lot-list-button,.request-record){background:var(--t-sup);border:1px solid var(--line);box-shadow:var(--t-sombra)}
+html[data-visual=novo] :is(.vt-main,.unit-body-pad,.sheet-dialog,.install-dialog){background:var(--t-fundo)}
+html[data-visual=novo] .vt-map-badge{background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--success)}
+html[data-visual=novo] .vt-filter-text select option{background:var(--t-sup);color:var(--ink)}
+html[data-visual=novo] .unit-plant-frame-v2,html[data-visual=novo] .unit-plant-frame-v2 img{background:#fff}
+html[data-visual=novo] .unit-action-icon{color:var(--navy)}
+html[data-visual=novo] #verticalApp{background:var(--t-fundo)}
+html[data-visual=novo] .toast{background:#0d2140;color:#fff}html[data-tema=noite] .toast{background:#1b2d49;box-shadow:0 0 0 1px #2e4466}
+html[data-visual=novo] .meus-pedidos-chip.ativo{background:var(--t-btn);color:var(--t-on);border-color:transparent}
+html[data-visual=novo] .favorite-button{color:var(--navy)}html[data-visual=novo] .favorite-button.active{background:#fbe3a4;color:#8a5a00}
+html[data-visual=novo] .demo-ribbon{pointer-events:none;background:#0d2140;color:#fff;font-weight:700;letter-spacing:.03em;opacity:.94}
+html[data-tema=noite] .demo-ribbon{background:#1b2d49;color:#ecd096}
+html[data-visual=novo] body:has(.auth-view:not([hidden])) .demo-ribbon{display:none}
+html[data-visual=novo] #empreendimentoPicker{background:var(--t-arte-h) center/cover}
+html[data-visual=novo] .picker-card{background:var(--t-sup)}
+html[data-visual=novo] #authView:not([hidden]){position:fixed!important;inset:0 auto 0 0;z-index:2000!important;height:100dvh;min-height:0!important;overflow-y:auto}
+html[data-visual=novo] #authView .auth-card,html[data-visual=novo] #authView .auth-brand{flex:none}
+html[data-visual=novo] #authView .auth-brand img{max-height:none}
+html[data-visual=novo] .header-actions .tema-botao{width:39px;min-width:39px;height:39px;color:#fff;box-shadow:none}html[data-tema=noite] .header-actions .tema-botao{color:#ecd096}
+html[data-visual=novo] .tema-cartao h3{margin:0 0 10px}
+@media(max-width:1000px){html[data-visual=novo] #authView:not([hidden]){inset:0;width:100%!important}html[data-visual=novo] #empreendimentoPicker{background:var(--t-arte-v) center/cover}}
+/* textos com cor fixa escrita na própria tela */
+html[data-tema=noite] :is(p,span,small,label,strong)[style*="color:#"]:not([style*="background"]){color:var(--ink)!important}
+html[data-visual=novo]{--text:var(--ink);--border:var(--line)}
+html[data-visual=novo] .vt-unit-badge.status-reservado{color:#2b1c00}html[data-tema=dia] .skl-sim .skl-sim-eyebrow{color:#96660a}

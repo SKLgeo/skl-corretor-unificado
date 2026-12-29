@@ -4,6 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://xigwlofqkmiibzbongkn.supabase.co wss://xigwlofqkmiibzbongkn.supabase.co https://*.github.com https://*.githubusercontent.com; font-src 'self' data:;" />
+  <link rel="preload" as="script" href="../tema/marca-vendas.js" />
+  <link rel="preload" as="script" href="../tema/tema.js" />
+  <link rel="preload" as="script" href="vendor/leaflet/leaflet.js" />
+  <link rel="preload" as="script" href="vendor/supabase/supabase.js" />
+  <link rel="preload" as="script" href="vendor/three/three.min.js" />
+  <link rel="preload" as="script" href="vendor/three/OrbitControls.js" />
+  <link rel="preload" as="script" href="vendor/three/mapa3d.js" />
+  <link rel="preload" as="script" href="data/lotes.js" />
+  <link rel="preload" as="script" href="vendor/xlsx/xlsx.mini.min.js" />
+  <link rel="preload" as="script" href="simulador.js" />
+  <link rel="preload" as="script" href="simulador-admin.js" />
+  <link rel="preload" as="script" href="relatorios-marca.js" />
+  <link rel="preload" as="script" href="avatar.js" />
+  <link rel="preload" as="script" href="app.js" />
+  <link rel="preload" as="script" href="modo-corretor-vendas.js" />
+  <link rel="preload" as="script" href="../tema/icones.js" />
   <title>SKL Central de Demonstração</title>
   <meta name="theme-color" content="#06202f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,6 +32,11 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="avatar.css" />
+  <script src="../tema/marca-vendas.js"></script>
+  <script src="../tema/tema.js"></script>
+  <link rel="stylesheet" href="tema/cores.css" />
+  <link rel="stylesheet" href="../tema/tema.css" />
+  <link rel="stylesheet" href="../tema/central.css" />
 </head>
 <body>
   <div class="demo-ribbon">DEMONSTRAÇÃO SKL • dados comerciais simulados</div>
@@ -369,5 +390,6 @@
   <script src="app.js"></script>
   <script src="modo-corretor-vendas.js"></script>
   <script src="../trocar-linha.js" defer></script>
+    <script src="../tema/icones.js"></script>
 </body>
 </html>

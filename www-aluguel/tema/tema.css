@@ -84,7 +84,7 @@ html[data-tema=noite] .pg-raiz svg circle[stroke="#e6eef2"]{stroke:#22344f}
 html[data-tema=noite] .pg-raiz svg [stroke="#fff"]{stroke:#111f36}
 
 /* escolha Dia / Noite */
-html:not([data-visual=novo]) :is(.tema-botao,#temaPanel){display:none!important}
+html:not([data-visual=novo]) :is(.tema-botao,#temaPanel,.tema-cartao){display:none!important}
 .tema-botao{display:inline-flex!important;align-items:center;justify-content:center;width:42px;min-width:42px;height:42px;padding:0!important;font-size:18px}
 html[data-tema=dia] .tema-botao .ico-sol,html[data-tema=noite] .tema-botao .ico-lua{display:none}
 .tema-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

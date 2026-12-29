@@ -1,0 +1,51 @@
+/* Central de Vendas no visual novo: só o que é próprio dela (o resto vem de tema/tema.css e tema/cores.css) */
+.metric-card.status-vendido,.unit-metric-card.status-vendido{--m:var(--danger)}.metric-card.status-bloqueado,.unit-metric-card.status-bloqueado{--m:var(--info)}.unit-metric-card.status-disponivel{--m:var(--success)}.unit-metric-card.status-reservado{--m:var(--warning)}
+html[data-visual=novo] .metric-card{border-top-width:1px}
+html[data-visual=novo] .unit-metric-card{border:1px solid var(--line);box-shadow:var(--t-sombra)}
+html[data-visual=novo] .unit-metric-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;color:var(--m);background:color-mix(in srgb,var(--m) 14%,transparent)}
+html[data-visual=novo] :is(.unit-metric-card strong,.unit-detail-heading h3){color:var(--ink);font-family:var(--fonte-t);letter-spacing:-.02em}
+html[data-visual=novo] .unit-hero-overlay h2{color:#fff;font-family:var(--fonte-t)}
+html[data-visual=novo] .unit-detail-price{background:var(--t-btn);color:var(--t-on)}
+html[data-visual=novo] .nav-button>b{background:#fdf0d2;color:#7c5200}html[data-tema=noite] .nav-button>b{background:#3b2f16;color:#f5cf83}
+html[data-visual=novo] #empreendimentoPicker{background:var(--t-arte-h) center/cover}
+html[data-visual=novo] #empreendimentoPicker .login-card{background:var(--t-sup)}
+html[data-visual=novo] #empreendimentoPicker .login-card h1{font-size:28px}
+html[data-visual=novo] .unit-hero-overlay .eyebrow{color:#e8f1fb}
+html[data-visual=novo] .demo-ribbon{max-width:none;padding:5px 12px;pointer-events:none;opacity:.94;background:#0d2140;color:#fff;font-weight:700;letter-spacing:.03em}
+html[data-tema=noite] .demo-ribbon{background:#1b2d49;color:#ecd096}
+html[data-visual=novo] .password-toggle{color:var(--navy)}
+@media(max-width:1000px){html[data-visual=novo] #empreendimentoPicker{background:var(--t-arte-v) center/cover}html[data-visual=novo] body:has(#loginView:not([hidden])) .demo-ribbon{display:none}}
+html[data-visual=novo] .page>.panel+.panel{margin-top:16px}
+html[data-tema=noite] #simuladorAdminPanel label{color:var(--muted)!important}html[data-tema=noite] #simuladorAdminPanel textarea{border-color:var(--line)!important}
+/* textos com cor fixa escrita na própria tela */
+html[data-tema=noite] :is(p,span,small,label,strong)[style*="color:#"]:not([style*="background"]){color:var(--ink)!important}
+/* celular: o menu vira uma faixa que desliza (antes ocupava a primeira tela inteira) */
+@media(max-width:780px){
+ html[data-visual=novo] .sidebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-right:0;border-bottom:1px solid var(--line);overflow:visible;position:sticky;top:0;z-index:1200;background:var(--t-sup)}
+ html[data-visual=novo] .sidebar-brand{border:0;padding:0;margin:0;text-align:left}html[data-visual=novo] .sidebar-brand img{width:92px;border-radius:9px;display:block}html[data-visual=novo] .sidebar-brand span{display:none}
+ html[data-visual=novo] .sidebar-user{grid-column:2/4;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:9px;border:0;padding:0;margin:0;min-width:0}
+ html[data-visual=novo] #currentUserRole{display:none}html[data-visual=novo] #currentUserName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+ html[data-visual=novo] .sidebar-avatar{width:32px;height:32px;margin:0;flex:none}html[data-visual=novo] .sidebar-user .skl-avatar{width:32px!important;height:32px!important;font-size:12px!important}
+ html[data-visual=novo] .sidebar-user button{width:auto;margin:0;padding:8px 6px;font-size:14px;flex:none}
+ html[data-visual=novo] .sidebar nav{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 4px;overscroll-behavior-x:contain}
+ html[data-visual=novo] .sidebar nav::-webkit-scrollbar{display:none}
+ html[data-visual=novo] .nav-button{flex:none;width:auto;white-space:nowrap;padding:9px 13px;font-size:14px;border-radius:12px;background:var(--t-suave)}
+ html[data-visual=novo] .nav-button[hidden]{display:none}
+ html[data-tema=noite] .nav-button.active{box-shadow:inset 0 0 0 1px #ecd096;border-radius:12px}
+ html[data-visual=novo] .topbar{padding:14px 0 10px;min-height:0;gap:10px}html[data-visual=novo] .topbar h1{font-size:22px}
+ html[data-visual=novo] .connection-area{display:flex;align-items:center;gap:8px}html[data-visual=novo] #syncTime{display:none}
+ html[data-visual=novo] .workspace{padding:0 14px calc(56px + env(safe-area-inset-bottom))}
+ html[data-visual=novo] .demo-ribbon{font-size:9px;padding:4px 9px}
+}
+@media(max-width:780px){
+ html[data-visual=novo] .topbar{flex-wrap:wrap}html[data-visual=novo] .topbar>div:first-of-type{flex:1 1 100%}
+ html[data-visual=novo] .connection-area{flex:1 1 100%;justify-content:flex-start;text-align:left;flex-wrap:wrap}
+ html[data-visual=novo] .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ html[data-visual=novo] .toolbar[hidden]{display:none}
+ html[data-visual=novo] .toolbar>:is(input[type=search],p,span,.muted-text){grid-column:1/-1}
+ html[data-visual=novo] .toolbar>*{width:100%;max-width:none;min-width:0;margin:0}
+ html[data-visual=novo] .panel-heading{gap:8px}html[data-visual=novo] .panel-heading .text-button{white-space:nowrap}
+}
+html[data-visual=novo]{--text:var(--ink);--border:var(--line)}
+@media(max-width:780px){html[data-visual=novo] .page-actions{display:grid;gap:12px}html[data-visual=novo] .page-actions>div{flex-wrap:wrap}html[data-visual=novo] .page-actions :is(.primary-button,.secondary-button){flex:1 1 140px}}
+html[data-visual=novo] .quick-reserve{background:#a86c05}html[data-tema=dia] .skl-sim .skl-sim-eyebrow{color:#96660a}

@@ -81,6 +81,9 @@
         sair: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
         sol: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.5 12h2M19.5 12h2M5.3 5.300l1.4 1.400M17.3 17.300l1.4 1.400M5.3 18.700l1.4-1.400M17.3 6.700l1.4-1.4"/>',
         funil: '<path d="M3 4h18l-7 8.500V19l-4 2v-8.500z"/>', pausa: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+        cubo: '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', camadas: '<path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/>',
+        mira: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/>', sinal: '<path d="M4 20v-4M9.300 20v-8M14.700 20V8M20 20V4"/>',
+        talher: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1.300-6 3-6z"/>', fogo: '<path d="M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.300-4 2.500-5 .3 1.800 1 2.600 2 3C10 8.500 10.500 5.500 12 3z"/>',
         menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', estrela: '<path d="m12 3 2.7 5.8 6.3.800-4.6 4.4 1.2 6.300L12 17.200l-5.6 3.100L7.6 14 3 9.600l6.3-.800z"/>'
     };
     const DE = {
@@ -97,6 +100,7 @@
     };
     const PAGINA = { dashboard: "painel", negociacoes: "quadro", agenda: "calendario", indicadores: "grafico", clientes: "pessoas", construcoes: "casa", cadastros: "docmais", propostas: "doc", portais: "globo",
         interesses: "coracao", corretores: "cracha", comissoes: "porcento", financeiro: "dinheiro", gestor: "moeda", settings: "ajustes", tutoriais: "livro", hoje: "sol", conta: "pessoa" };
+    Object.assign(DE, window.SKL_MARCA.icones); Object.assign(PAGINA, window.SKL_MARCA.paginas); // símbolos próprios de outra linha (Vendas)
     const CLASSE = { "🥇": " ico-ouro", "🥈": " ico-prata", "🥉": " ico-bronze" };
     const chaves = Object.keys(DE).sort((a, b) => b.length - a.length);
     const RE = new RegExp("(?:" + chaves.join("|") + ")\\uFE0F?", "gu");
