@@ -56,6 +56,7 @@ window.SKLMarcaDagua = (() => {
             ctx.globalAlpha = 1;
             ctx.shadowColor = "transparent";
             const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", Number(c.qualidade) || 0.85));
+            canvas.width = canvas.height = 0;   // devolve a memória na hora (Safari do iPhone)
             if (!blob) return file;
             const nome = (file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg";
             return new File([ blob ], nome, { type: "image/jpeg", lastModified: Date.now() });

@@ -180,7 +180,7 @@
         if (!ctx.fotosCapa || !imoveis.length) return;
         ctx.fotosCapa(imoveis).then(mapa => box.querySelectorAll("[data-foto-id]").forEach(el => {
             const u = mapa.get(el.dataset.fotoId);
-            if (u) el.style.backgroundImage = `url("${u}")`;
+            if (u) window.SKLFotos.fundo(el, u);
         })).catch(() => {});
     }
 

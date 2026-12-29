@@ -58,7 +58,7 @@
     const MARCA = window.SKL_MARCA || {};
     const SUPABASE_URL = MARCA.supabase_url || "https://xigwlofqkmiibzbongkn.supabase.co";
     const SUPABASE_ANON_KEY = MARCA.supabase_anon_key || "sb_publishable_mqppAm9n79xl6rYafzXyNQ_mGVoX3Vd";
-    const APP_VERSION = "0.25.0";
+    const APP_VERSION = "0.25.1";
     const FOTOS_BUCKET = "fotos-construcoes";
     const CARTEIRA_ESCOLHIDA_KEY = "sklu_alugueis_carteira_escolhida";
     const CENTRO_PADRAO = [ -15.793889, -47.882778 ];
@@ -292,6 +292,10 @@
         $("submitInteresseButton").addEventListener("click", enviarInteresse);
         $("construcaoFotosInput").addEventListener("change", onFotosInputChange);
         $("construcaoCameraInput").addEventListener("change", onFotosInputChange);
+        // cadastro guardado no aparelho enquanto a janela está aberta (o celular pode fechar a página ao abrir a câmera)
+        [ "input", "change" ].forEach(ev => $("construcaoDialog").addEventListener(ev, agendarRascunho));
+        document.querySelectorAll(".foto-add-button").forEach(b => b.addEventListener("click", guardarRascunho));
+        $("construcaoDialog").addEventListener("close", event => { if (event.target === $("construcaoDialog")) { sessaoFotos++; apagarRascunho(); } });
         $("construcaoLatInput").addEventListener("change", syncPickerFromInputs);
         $("construcaoLngInput").addEventListener("change", syncPickerFromInputs);
         $("construcaoLinkMapaInput").addEventListener("change", aplicarLinkMapa);
@@ -1091,9 +1095,11 @@
         if (window.SKLLinks) await seguro("links que avisam", () => window.SKLLinks.iniciar({ ...ctxExtras, fotosCapa, irPara: showPage,
             abrirImovel: id => { const c = construcoes.get(id); if (c) openConstrucaoDialog(c); else toast("Este imóvel não está mais na lista (pode ter sido vendido ou alugado)."); } }));
         showPage(window.SKLModoCorretor ? window.SKLModoCorretor.iniciar(contextoTela()) : "dashboard");
+        oferecerRascunho();
     }
 
     function logout() {
+        apagarRascunho();
         if (window.SKLCRM) window.SKLCRM.sair();
         if (window.SKLPropostas) window.SKLPropostas.sair();
         if (window.SKLFinanceiro) window.SKLFinanceiro.sair();
@@ -1647,13 +1653,9 @@
 
     function preencherFotoCapa(c, seletor) {
         const foto = (c.fotos || [])[0];
-        if (!foto) return;
-        resolveFotoUrl(foto.path).then(url => {
-            const holder = document.querySelector(seletor);
-            if (!holder || !url) return;
-            holder.style.backgroundImage = `url("${url}")`;
-            holder.querySelector(".sem-foto")?.remove();
-        });
+        const holder = foto && document.querySelector(seletor);
+        // só pede e abre a foto quando o cartão chega perto da tela (com 150 imóveis de uma vez o iPhone fechava a página)
+        if (holder) window.SKLFotos.fundo(holder, () => resolveFotoUrl(foto.path), () => holder.querySelector(".sem-foto")?.remove());
     }
 
     // Filtro "Cadastrado por": só os corretores que têm imóvel na busca, com a quantidade de cada um.
@@ -1969,16 +1971,18 @@
         atualizarCamposCaracteristicas();
         atualizarCamposFinalidade();
         atualizarCamposCusto();
-        (arquivos || []).forEach(file => fotosNovas.push({ file, previewUrl: URL.createObjectURL(file) }));
         renderGaleria();
+        adicionarFotos(arquivos || []);
     }
 
     function openConstrucaoDialog(construcao, opcoes = {}) {
         editandoId = construcao ? construcao.id : null;
         fotosExistentes = construcao ? [ ...(construcao.fotos || []) ] : [];
         fotosAoAbrir = [ ...fotosExistentes ];
+        window.SKLFotos.soltar(fotosNovas);
         fotosNovas = [];
         fotosRemovidas = [];
+        sessaoFotos++;
         heroIndex = 0;
         // editar imóvel já cadastrado segue a permissão "Editar imóveis aprovados"; cadastro aguardando aprovação, a de "Aprovar cadastros"
         const aprovador = !!construcao && construcao.aprovacao === "pendente" && pode("aprovar_cadastros");
@@ -2650,7 +2654,7 @@
     function obterItensFotos() {
         const itens = [
             ...fotosExistentes.map((f, index) => ({ tipo: "existente", index, path: f.path })),
-            ...fotosNovas.map((f, index) => ({ tipo: "nova", index, previewUrl: f.previewUrl }))
+            ...fotosNovas.map((f, index) => ({ tipo: "nova", index, previewUrl: f.previewUrl, miniUrl: f.miniUrl }))
         ];
         // foto nova escolhida como capa vai para a frente (é enviada primeiro ao salvar)
         if (capaNova != null) {
@@ -2667,6 +2671,7 @@
         else capaNova = item.index;
         heroIndex = 0;
         renderGaleria();
+        agendarRascunho();
         toast("Foto escolhida como capa. Toque em Salvar para gravar.");
     }
     function tirarFoto(pos) {
@@ -2674,12 +2679,13 @@
         if (!item) return;
         if (item.tipo === "existente") { fotosRemovidas.push(item.path); fotosExistentes.splice(item.index, 1); }
         else {
-            fotosNovas.splice(item.index, 1);
+            window.SKLFotos.soltar(fotosNovas.splice(item.index, 1));
             if (capaNova === item.index) capaNova = null;
             else if (capaNova != null && capaNova > item.index) capaNova--;
         }
         if (heroIndex >= pos && heroIndex > 0) heroIndex--;
         renderGaleria();
+        agendarRascunho();
     }
 
     // nome dos arquivos baixados: código do imóvel + número da foto (ex.: 00200-03.jpg)
@@ -2702,7 +2708,7 @@
         itens.forEach((item, i) => {
             const el = grid.children[i];
             if (!el) return;
-            resolveUrlItem(item).then(url => { if (url) el.style.backgroundImage = `url("${url}")`; });
+            window.SKLFotos.fundo(el, item.tipo === "nova" ? item.miniUrl : () => resolveFotoUrl(item.path));
             el.addEventListener("click", () => mostrarHero(i));
         });
         grid.querySelectorAll("[data-remove-foto]").forEach(button => {
@@ -2789,9 +2795,152 @@
 
     function onFotosInputChange(event) {
         const files = [ ...event.target.files ];
-        files.forEach(file => fotosNovas.push({ file, previewUrl: URL.createObjectURL(file) }));
         event.target.value = "";
+        adicionarFotos(files);
+    }
+
+    // As fotos escolhidas são reduzidas uma por vez (fotos-leves.js) e só então aparecem. Mostrar as originais todas juntas
+    // gastava a memória do iPhone e ele fechava a página no meio do cadastro.
+    let filaFotos = Promise.resolve(), sessaoFotos = 0, fotosPreparando = 0, fotosDaVez = 0;
+    function avisoPreparo() {
+        let aviso = $("fotosPreparoAviso");
+        if (!aviso) {
+            aviso = document.createElement("p");
+            aviso.id = "fotosPreparoAviso"; aviso.className = "muted-text"; aviso.setAttribute("role", "status");
+            $("construcaoFotosGrid").closest(".imovel-hero-toolbar").insertAdjacentElement("afterend", aviso);
+        }
+        aviso.hidden = !fotosPreparando;
+        aviso.textContent = fotosPreparando ? `Preparando foto ${fotosDaVez - fotosPreparando + 1} de ${fotosDaVez}…` : "";
+    }
+    function adicionarFotos(files) {
+        const sessao = sessaoFotos;
+        if (!files.length) return;
+        fotosPreparando += files.length; fotosDaVez += files.length;
+        avisoPreparo();
+        filaFotos = filaFotos.then(async () => {
+            for (const file of files) {
+                if (sessao === sessaoFotos) {
+                    try {
+                        const item = await window.SKLFotos.preparar(file);
+                        if (sessao === sessaoFotos) {
+                            fotosNovas.push(item);
+                            renderGaleria();
+                            await guardarFotoRascunho(item);
+                        } else window.SKLFotos.soltar([ item ]);
+                    } catch (erro) { console.warn("Foto não preparada:", erro); toast("Uma das fotos não pôde ser aberta."); }
+                }
+                fotosPreparando--;
+                if (!fotosPreparando) fotosDaVez = 0;
+                avisoPreparo();
+            }
+        });
+    }
+
+    // ===== Cadastro guardado no aparelho: se o celular fechar a página (memória, câmera), dá para continuar =====
+    // Fica só neste aparelho, só enquanto o cadastro está aberto: salvar, fechar a janela ou sair da conta apaga.
+    let rascunhoTimer = null;
+    const donoRascunho = () => currentUser && carteiraId ? `${carteiraId}|${currentUser.id}` : null;
+    const rascunhoAberto = () => !!donoRascunho() && $("construcaoDialog").open && modoDialogo !== "leitura";
+    function agendarRascunho() {
+        clearTimeout(rascunhoTimer);
+        rascunhoTimer = setTimeout(guardarRascunho, 600);
+    }
+    async function guardarRascunho() {
+        clearTimeout(rascunhoTimer);
+        if (!rascunhoAberto()) return;
+        const campos = {};
+        $("construcaoDialog").querySelectorAll("input[id],select[id],textarea[id]").forEach(el => {
+            if (el.type !== "file") campos[el.id] = el.type === "checkbox" ? el.checked : el.value;
+        });
+        try {
+            await window.SKLFotos.rascunho.guardar(donoRascunho(), {
+                quando: Date.now(), id: editandoId, version: editandoId ? (construcoes.get(editandoId) || {}).version ?? null : null,
+                nome: campos.construcaoNomeInput, rural: zonaRuralNoForm(), campos, benfeitorias: benfeitoriasAtuais, perimetro: perimetroAtual, perimetroNome,
+                fotosExistentes, fotosRemovidas, capaNova, fotosNovas: fotosNovas.map(f => ({ rid: f.rid, enviada: f.enviada || null }))
+            });
+        } catch { /* aparelho sem espaço ou navegação anônima: segue sem rascunho */ }
+        if (!$("construcaoDialog").open) apagarRascunho();
+    }
+    async function guardarFotoRascunho(item) {
+        if (!rascunhoAberto()) return;
+        try { await window.SKLFotos.rascunho.guardarFoto(donoRascunho(), item); } catch { /* idem */ }
+        await guardarRascunho();
+    }
+    function apagarRascunho() {
+        clearTimeout(rascunhoTimer);
+        const dono = donoRascunho();
+        if (dono) window.SKLFotos.rascunho.apagar(dono).catch(() => {});
+    }
+    // ao abrir o sistema: havia um cadastro aberto quando a página caiu?
+    async function oferecerRascunho() {
+        const dono = donoRascunho();
+        let r = null;
+        try { r = dono && await window.SKLFotos.rascunho.ler(dono); } catch { return; }
+        if (!r || dono !== donoRascunho() || $("construcaoDialog").open) return;
+        if (Date.now() - r.quando > 48 * 3600 * 1000 || (r.id && !construcoes.get(r.id))) { apagarRascunho(); return; }
+        let d = $("rascunhoDialog");
+        if (!d) {
+            document.body.insertAdjacentHTML("beforeend", `<dialog id="rascunhoDialog" class="crm-dialog sair-dialog"><form method="dialog" class="dialog-card">
+              <span class="eyebrow">CADASTRO NÃO SALVO</span><h2>Continuar de onde parou?</h2><p id="rascunhoTexto" class="muted-text"></p>
+              <div class="dialog-actions"><button id="rascunhoDescartar" type="button" class="secondary-button">Descartar</button>
+              <button id="rascunhoContinuar" type="button" class="primary-button">Continuar</button></div></form></dialog>`);
+            d = $("rascunhoDialog");
+        }
+        const n = r.fotosNovas.length;
+        $("rascunhoTexto").textContent = `O sistema fechou com o cadastro ${r.nome ? `"${r.nome}"` : "de um imóvel"} aberto. Ele ficou guardado neste aparelho${n ? `, com ${n} ${n === 1 ? "foto nova" : "fotos novas"}` : ""}.`;
+        $("rascunhoDescartar").onclick = () => { d.close(); apagarRascunho(); };
+        $("rascunhoContinuar").onclick = () => { d.close(); restaurarRascunho(r).catch(erro => { console.warn(erro); toast("Não foi possível recuperar o cadastro."); }); };
+        d.showModal();
+    }
+    async function restaurarRascunho(r) {
+        const dono = donoRascunho();
+        const fotos = [];
+        for (const f of r.fotosNovas) {
+            const g = await window.SKLFotos.rascunho.lerFoto(dono, f.rid).catch(() => null);
+            if (g && g.file) fotos.push(window.SKLFotos.montar(g.file instanceof File ? g.file : new File([ g.file ], g.nome || "foto.jpg", { type: "image/jpeg" }), g.mini, { rid: f.rid, enviada: f.enviada || undefined }));
+        }
+        const c = r.id ? construcoes.get(r.id) : null;
+        openConstrucaoDialog(c, { destravar: true });
+        if (modoDialogo === "leitura") { window.SKLFotos.soltar(fotos); apagarRascunho(); toast("Este imóvel não pode mais ser editado por você."); return; }
+        // alguém alterou o imóvel nesse meio-tempo: voltam só as fotos, para não desfazer a alteração do outro
+        const mudou = !!c && c.version !== r.version;
+        if (!mudou) {
+            definirZonaImovel(!!r.rural, false);
+            const por = id => {
+                const el = $(id), v = r.campos[id];
+                if (!el || v === undefined) return;
+                if (el.type === "checkbox") { el.checked = v; return; }
+                if (el.tagName === "SELECT" && v && ![ ...el.options ].some(o => o.value === v)) {
+                    if (id !== "construcaoTipoInput") return;
+                    el.insertAdjacentHTML("beforeend", `<option value="${h(v)}">${h(v)}</option>`);
+                }
+                el.value = v;
+            };
+            Object.keys(r.campos).forEach(por);
+            lembrarAreaDigitada();
+            benfeitoriasAtuais = (r.benfeitorias || []).map(b => ({ ...b }));
+            renderBenfeitorias();
+            definirPerimetro(r.perimetro || null, r.perimetroNome || null);
+            [ "proprietarioSelect", "exclusividadeInput" ].forEach(id => $(id).dispatchEvent(new Event("change")));
+            [ "propNomeInput", "propTelefoneInput", "propEmailInput", "propCpfInput" ].forEach(por);
+            atualizarCamposCaracteristicas();
+            atualizarCamposFinalidade();
+            por("construcaoStatusInput");
+            atualizarStatusHero();
+            atualizarCamposCusto();
+            atualizarBotoesMapa();
+            fotosExistentes = [ ...(r.fotosExistentes || []) ];
+            fotosRemovidas = [ ...(r.fotosRemovidas || []) ];
+            const lat = lerCoord("construcaoLatInput"), lng = lerCoord("construcaoLngInput");
+            if (lat != null && lng != null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+                setTimeout(() => { if (pickerMap) { posicionarPickerMarker(lat, lng); pickerMap.setView([ lat, lng ], 15); } }, 150);
+            }
+        }
+        fotosNovas = fotos;
+        capaNova = r.capaNova != null && r.capaNova < fotos.length ? r.capaNova : null;
         renderGaleria();
+        guardarRascunho();
+        toast(mudou ? "Outra pessoa alterou este imóvel: as suas fotos voltaram; confira os demais campos." : "Cadastro recuperado. Confira e toque em Salvar.");
     }
 
     // ===== Lightbox (foto em tela cheia, com navegação) =====
@@ -2838,11 +2987,12 @@
             // 18/11/2026: se o envio cair no meio e a pessoa tentar de novo, a foto que já subiu não sobe outra vez
             // (antes cada tentativa reenviava todas — um cadastro chegou a 91 arquivos para 25 fotos)
             if (item.enviada && item.enviada.startsWith(`${carteiraId}/${construcaoIdAlvo}/`)) { enviados.push({ path: item.enviada }); continue; }
-            const arquivo = window.SKLMarcaDagua ? await window.SKLMarcaDagua.preparar(item.file) : item.file;
+            const arquivo = item.pronta || !window.SKLMarcaDagua ? item.file : await window.SKLMarcaDagua.preparar(item.file);
             const path = `${carteiraId}/${construcaoIdAlvo}/${Date.now()}_${sanitizarNomeArquivo(arquivo.name)}`;
             const { error } = await sb.storage.from(FOTOS_BUCKET).upload(path, arquivo, { upsert: false, contentType: arquivo.type || undefined });
             if (error) throw error;
             item.enviada = path;
+            agendarRascunho();
             enviados.push({ path });
         }
         return enviados;
@@ -2875,6 +3025,7 @@
         botoes.forEach(b => { b.disabled = true; });
         let salvo = false;
         try {
+            if (fotosPreparando) { showMessage(mensagem, "Terminando de preparar as fotos…"); await filaFotos; mensagem.hidden = true; }
             let imovel;
             if (editandoId) {
                 const atual = construcoes.get(editandoId);
@@ -2896,6 +3047,7 @@
                 imovel = criado;
                 editandoId = criado.id;
                 construcoes.set(criado.id, criado);
+                guardarRascunho();
                 const novasEnviadas = await uploadFotosNovas(criado.id);
                 if (novasEnviadas.length) {
                     dados.fotos = novasEnviadas;

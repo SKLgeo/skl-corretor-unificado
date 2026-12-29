@@ -218,7 +218,7 @@
             box.querySelectorAll("[data-foto-id]").forEach(el => {
                 const url = mapa.get(el.dataset.fotoId);
                 if (!url) return;
-                el.style.backgroundImage = `url("${url}")`;
+                window.SKLFotos.fundo(el, url);
                 const vazio = el.querySelector(".sem-foto");
                 if (vazio) vazio.remove();
             });

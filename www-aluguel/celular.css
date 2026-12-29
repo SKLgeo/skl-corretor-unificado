@@ -136,3 +136,5 @@
   .busca-acoes .secondary-button,.busca-acoes .primary-button{white-space:normal}
   .page>*{max-width:100%;min-width:0}
 }
+/* cadastro do imóvel: miniaturas numa linha só delas (antes sobravam poucos pixels ao lado dos botões) */
+@media(max-width:780px){.imovel-hero-toolbar{flex-wrap:wrap}.imovel-hero-toolbar .fotos-strip{flex:1 1 100%;min-width:0}.imovel-hero-toolbar .fotos-strip:empty{display:none}.imovel-hero-toolbar .foto-add-button{flex:1 1 auto}}

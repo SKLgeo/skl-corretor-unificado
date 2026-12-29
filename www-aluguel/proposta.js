@@ -819,7 +819,9 @@
             const c = document.createElement("canvas");
             c.width = Math.round(img.width * e); c.height = Math.round(img.height * e);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            return c.toDataURL("image/jpeg", q);
+            const saida = c.toDataURL("image/jpeg", q);
+            img.src = ""; c.width = c.height = 0;   // devolve a memória na hora (Safari do iPhone)
+            return saida;
         } finally { URL.revokeObjectURL(url); }
     }
     function dataUrlParaArquivo(dataUrl, nome) {
@@ -948,7 +950,7 @@
         $("propBuscaQtd").textContent = escolhidos.size ? `${escolhidos.size} escolhido${escolhidos.size > 1 ? "s" : ""}` : "";
         if (ctx.fotosCapa) ctx.fotosCapa(lista).then(mapa => mapa.forEach((url, id) => {
             const el = $("propBuscaLista").querySelector(`[data-busca-foto="${CSS.escape(id)}"]`);
-            if (el) el.style.backgroundImage = `url("${url}")`;
+            if (el) window.SKLFotos.fundo(el, url);
         })).catch(() => {});
     }
     function itemDoCadastro(c) {
