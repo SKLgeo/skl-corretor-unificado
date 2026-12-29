@@ -101,10 +101,11 @@
     const PAGINA = { dashboard: "painel", negociacoes: "quadro", agenda: "calendario", indicadores: "grafico", clientes: "pessoas", construcoes: "casa", cadastros: "docmais", propostas: "doc", portais: "globo",
         interesses: "coracao", corretores: "cracha", comissoes: "porcento", financeiro: "dinheiro", gestor: "moeda", settings: "ajustes", tutoriais: "livro", hoje: "sol", conta: "pessoa" };
     Object.assign(DE, window.SKL_MARCA.icones); Object.assign(PAGINA, window.SKL_MARCA.paginas); // símbolos próprios de outra linha (Vendas)
+    Object.assign(D, window.SKL_MARCA.desenhos);
     const CLASSE = { "🥇": " ico-ouro", "🥈": " ico-prata", "🥉": " ico-bronze" };
     const chaves = Object.keys(DE).sort((a, b) => b.length - a.length);
     const RE = new RegExp("(?:" + chaves.join("|") + ")\\uFE0F?", "gu");
-    const FORA = "textarea,script,style,svg,iframe,.ico-t,[contenteditable],.leaflet-container,#indImpressao,#finImpressao,#fiscalRelatorio,.sem-icone";
+    const FORA = "textarea,script,style,svg,iframe,.ico-t,[contenteditable],.leaflet-container,#indImpressao,#finImpressao,#fiscalRelatorio,#areaImpressao,#areaRecibo,.sem-icone";
     const NS = "http://www.w3.org/2000/svg";
     function icone(nome, original) {
         const i = document.createElement("i");

@@ -1,0 +1,84 @@
+/* Portal do cliente e página do imóvel no visual novo (Dia e Noite). Cliente com cor própria troca só as variáveis --pub-*. */
+.ico-c{font-style:normal;display:inline-flex;vertical-align:-.17em;line-height:1}
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico-c .ico-t{font-size:0!important;width:0!important;height:0!important;overflow:hidden;display:inline-block!important}
+html[data-visual=novo]{--fonte:"Segoe UI Variable Text","Segoe UI Variable",-apple-system,"SF Pro Text",Roboto,"Segoe UI",Arial,sans-serif;--fonte-t:"Segoe UI Variable Display","Segoe UI Variable",-apple-system,"SF Pro Display",Roboto,"Segoe UI",Arial,sans-serif;--lapidado:linear-gradient(112deg,rgba(255,255,255,0) 46%,rgba(255,255,255,.18) 46.3%,rgba(255,255,255,.05) 66%,rgba(255,255,255,0) 66.3%)}
+html[data-tema=dia]{color-scheme:light;--azul:#1261d6;--escuro:#0d2140;--texto:#0d2140;--muted:#566880;--linha:#dbe5f1;--fundo:#f1f6fc;--verde:#0f7048;--vermelho:#b3362f;--amarelo:#8a5a0a;--sup:#fff;--suave:#f2f7fe;
+ --topo:var(--lapidado),linear-gradient(135deg,#0b2a5c,#0d4fc0);--btn:var(--lapidado),linear-gradient(135deg,#0d4fc0,#1a78e0);--on:#fff;--sombra:0 1px 2px rgba(26,59,107,.07),0 14px 32px -16px rgba(26,79,158,.26)}
+html[data-tema=noite]{color-scheme:dark;--azul:#ecd096;--escuro:#eef3fa;--texto:#eef3fa;--muted:#a3b3c9;--linha:#22344f;--fundo:#0a1424;--verde:#6fdca9;--vermelho:#ff9a91;--amarelo:#f0c063;--sup:#111f36;--suave:#0c182b;
+ --topo:var(--lapidado),linear-gradient(135deg,#1b3152,#0d1a30);--btn:linear-gradient(135deg,#c79a4b,#f3dca6 52%,#d3a758);--on:#1d1503;--sombra:inset 0 1px 0 rgba(255,255,255,.05),0 16px 34px -20px #000}
+html[data-visual=novo] :is(body,button,input,select,textarea){font-family:var(--fonte)}
+html[data-visual=novo],html[data-visual=novo] body{background:var(--fundo);color:var(--texto)}
+html[data-visual=novo] :is(h1,h2,h3,.imovel-nome,.valor-grande,.preco strong,.carac strong){font-family:var(--fonte-t);letter-spacing:-.012em}
+html[data-visual=novo] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+html[data-visual=novo] .cartao{background:var(--sup);border:1px solid var(--linha);border-radius:20px;box-shadow:var(--sombra)}
+html[data-visual=novo] .eyebrow{letter-spacing:.07em;font-weight:700}
+/* botão Dia/Noite */
+.tema-botao{display:none}
+html[data-visual=novo] .tema-botao{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border-radius:13px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+html[data-tema=dia] .tema-botao .ico-sol,html[data-tema=noite] .tema-botao .ico-lua{display:none}
+
+/* ---------- portal ---------- */
+html[data-visual=novo] .topo{background:var(--topo);color:#fff}
+html[data-visual=novo] .topo-in{flex-wrap:nowrap}html[data-visual=novo] .topo-marca{flex:1}
+html[data-visual=novo] .topo .eyebrow{color:#bcd9ff}html[data-tema=noite] .topo .eyebrow{color:#ecd096}
+html[data-visual=novo] .instalar{border-radius:13px;font-weight:600;white-space:nowrap}
+html[data-tema=noite] .faixa-previa{background:#3a310c;color:#ffe2a3}
+html[data-visual=novo] .abas button{background:var(--sup);font-weight:600;border-radius:13px}
+html[data-visual=novo] .abas button.ativa{background:var(--btn);color:var(--on);border-color:transparent}
+html[data-visual=novo] .linha-info div{background:var(--suave);border-radius:13px}
+html[data-visual=novo] .destaque{border-width:1px;border-radius:17px;background:var(--suave);box-shadow:inset 4px 0 0 var(--azul)}
+html[data-visual=novo] .destaque.atraso{border-color:color-mix(in srgb,var(--vermelho) 45%,var(--linha));box-shadow:inset 4px 0 0 var(--vermelho);background:color-mix(in srgb,var(--vermelho) 7%,var(--sup))}
+html[data-visual=novo] .item{border-radius:15px}
+html[data-visual=novo] .selo{font-weight:600}
+html[data-visual=novo] .selo.ok{background:color-mix(in srgb,var(--verde) 14%,var(--sup))}
+html[data-visual=novo] .selo.aberta{background:color-mix(in srgb,var(--azul) 13%,var(--sup))}
+html[data-visual=novo] :is(.selo.atraso,.alerta){background:color-mix(in srgb,var(--vermelho) 13%,var(--sup))}
+html[data-visual=novo] .selo.pendente{background:color-mix(in srgb,var(--amarelo) 16%,var(--sup))}
+html[data-visual=novo] .botao{background:var(--btn);color:var(--on);border-radius:14px;font-weight:700}
+html[data-visual=novo] .botao.secundario{background:var(--sup);color:var(--escuro);border:1px solid var(--linha);font-weight:600}
+html[data-visual=novo] .mini{background:var(--sup);color:var(--escuro);border-radius:11px;font-weight:600}
+html[data-visual=novo] :is(.botao.pix,.mini.pix){background:var(--lapidado),linear-gradient(135deg,#0b7468,#15887b);border-color:transparent;color:#fff}
+html[data-visual=novo] :is(input,select,textarea){background:var(--sup);border-radius:13px}
+html[data-tema=noite] :is(input,select,textarea){background:#0c182b;border-color:#2a3f5e}
+html[data-visual=novo] dialog.janela{background:var(--sup);color:var(--texto);border-radius:22px;border:1px solid var(--linha)}
+html[data-visual=novo] dialog.janela::backdrop{background:rgba(8,15,28,.62)}
+html[data-visual=novo] .fechar{background:var(--suave);color:var(--escuro)}
+html[data-visual=novo] .qr svg{background:#fff;border-radius:16px;padding:8px}
+html[data-visual=novo] .pin-icone{color:var(--azul)}
+html[data-visual=novo] .pin-convite{background:color-mix(in srgb,var(--amarelo) 9%,var(--sup));border-color:color-mix(in srgb,var(--amarelo) 35%,var(--linha));border-radius:16px}
+html[data-visual=novo] .toast{background:#0d2140;color:#fff;border:1px solid rgba(255,255,255,.16)}
+/* recibo, demonstrativo e informe: papel claro nos dois temas */
+html[data-visual=novo] #docConteudo{--azul:#1261d6;--escuro:#0d2140;--texto:#1d2b33;--muted:#5b6d7a;--linha:#dfe6ec;color-scheme:light;background:#fff;color:#1d2b33;border-radius:14px;padding:18px 16px;margin-top:34px;box-shadow:0 0 0 1px #dfe6ec}
+
+/* ---------- página do imóvel ---------- */
+.tema-flut{display:none}
+html[data-visual=novo] main:has(.tema-flut){position:relative}
+html[data-visual=novo] .tema-flut{display:block;position:absolute;top:12px;right:12px;z-index:6}
+html[data-visual=novo] .tema-flut .tema-botao{background:rgba(8,20,40,.55);border-color:rgba(255,255,255,.45)}
+html[data-visual=novo] .miniaturas{background:var(--sup)}
+html[data-visual=novo] .miniaturas img{border-radius:10px}
+html[data-visual=novo] .preco{background:var(--suave);border:1px solid var(--linha);border-radius:15px;padding:10px 16px}
+html[data-visual=novo] .preco strong{font-size:22px}
+html[data-visual=novo] .carac div{background:var(--suave);border-radius:15px}
+html[data-visual=novo] .acoes{background:linear-gradient(transparent,var(--fundo) 34%)}
+html[data-visual=novo] .acoes a{border-radius:15px;font-weight:700;background:var(--lapidado),linear-gradient(135deg,#0c7a43,#15904f);color:#fff}
+html[data-visual=novo] .acoes a.mapa{background:var(--btn);color:var(--on)}
+html[data-visual=novo] .sel-topo{background:var(--topo);padding-right:70px}
+html[data-visual=novo] .sel-topo h1{color:#fff}
+html[data-visual=novo] :is(.sel-card,.voltar){background:var(--sup);box-shadow:var(--sombra)}
+html[data-visual=novo] .sel-card{border:1px solid var(--linha);border-radius:18px;transition:transform .16s}
+html[data-visual=novo] .sel-card:hover{transform:translateY(-2px)}
+html[data-tema=noite] .sel-card .sem-foto{background:#1b2d49}
+html[data-visual=novo] .gostei{display:grid;place-items:center;background:var(--sup);color:#d01f58;border-color:color-mix(in srgb,#e0245e 35%,var(--linha))}
+html[data-tema=noite] .gostei:not(.ativo){color:#ff8fb0}
+html[data-visual=novo] .gostei.ativo{background:#d01f58;border-color:#d01f58;color:#fff}
+html[data-visual=novo] .gostei-grande{background:var(--sup);color:#d01f58;border-width:1px;border-radius:15px;font-weight:700}
+html[data-tema=noite] .gostei-grande:not(.ativo){color:#ff8fb0;border-color:#7d3650}
+html[data-visual=novo] .gostei-grande.ativo{background:#d01f58;color:#fff}
+@media(min-width:900px){html[data-visual=novo] #conteudo .galeria{margin:16px 12px 0;border-radius:22px 22px 0 0}html[data-visual=novo] #conteudo .miniaturas{margin:0 12px;border-radius:0 0 22px 22px}html[data-visual=novo] #selecao .sel-topo{margin:16px 12px 0;border-radius:22px}html[data-visual=novo] .tema-flut{top:28px;right:26px}html[data-visual=novo] .sel-lista{grid-template-columns:1fr 1fr}}
+html[data-visual=novo] .linha-info .selo{display:inline-block;text-transform:none;letter-spacing:0;font-size:12.5px}
+@media(max-width:444px){html[data-visual=novo] .pin-tela{margin-left:12px;margin-right:12px}}
+html[data-visual=novo] .voltar{margin:14px 12px;padding:11px 16px;font-weight:600}
+
+html[data-visual=novo] #carregando{padding:0 58px}
